@@ -1,0 +1,99 @@
+{
+  "row_count": 10000,
+  "unique_colleges": 100,
+  "placement_rate_pct": 16.59,
+  "numeric_summary": {
+    "IQ": {
+      "count": 10000.0,
+      "mean": 99.472,
+      "std": 15.053,
+      "min": 41.0,
+      "25%": 89.0,
+      "50%": 99.0,
+      "75%": 110.0,
+      "max": 158.0
+    },
+    "Prev_Sem_Result": {
+      "count": 10000.0,
+      "mean": 7.536,
+      "std": 1.448,
+      "min": 5.0,
+      "25%": 6.29,
+      "50%": 7.56,
+      "75%": 8.79,
+      "max": 10.0
+    },
+    "CGPA": {
+      "count": 10000.0,
+      "mean": 7.528,
+      "std": 1.463,
+      "min": 4.54,
+      "25%": 6.29,
+      "50%": 7.55,
+      "75%": 8.77,
+      "max": 10.0
+    },
+    "Academic_Performance": {
+      "count": 10000.0,
+      "mean": 5.546,
+      "std": 2.873,
+      "min": 1.0,
+      "25%": 3.0,
+      "50%": 6.0,
+      "75%": 8.0,
+      "max": 10.0
+    },
+    "Extra_Curricular_Score": {
+      "count": 10000.0,
+      "mean": 4.971,
+      "std": 3.16,
+      "min": 0.0,
+      "25%": 2.0,
+      "50%": 5.0,
+      "75%": 8.0,
+      "max": 10.0
+    },
+    "Communication_Skills": {
+      "count": 10000.0,
+      "mean": 5.562,
+      "std": 2.901,
+      "min": 1.0,
+      "25%": 3.0,
+      "50%": 6.0,
+      "75%": 8.0,
+      "max": 10.0
+    },
+    "Projects_Completed": {
+      "count": 10000.0,
+      "mean": 2.513,
+      "std": 1.716,
+      "min": 0.0,
+      "25%": 1.0,
+      "50%": 3.0,
+      "75%": 4.0,
+      "max": 5.0
+    }
+  },
+  "placement_rate_by_internship_pct": {
+    "No": 16.77,
+    "Yes": 16.32
+  },
+  "placement_rate_by_projects_pct": {
+    "0": 2.67,
+    "1": 2.05,
+    "2": 24.21,
+    "3": 23.91,
+    "4": 22.5,
+    "5": 23.74
+  },
+  "target_correlations": {
+    "Communication_Skills": 0.3232,
+    "CGPA": 0.3219,
+    "Prev_Sem_Result": 0.3179,
+    "IQ": 0.2859,
+    "Projects_Completed": 0.2175,
+    "Extra_Curricular_Score": -0.0047,
+    "Internship_Binary": -0.0058,
+    "Academic_Performance": -0.0149
+  }
+}

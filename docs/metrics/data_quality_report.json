@@ -1,0 +1,130 @@
+{
+  "raw_shape": [
+    10000,
+    10
+  ],
+  "raw_columns": [
+    "College_ID",
+    "IQ",
+    "Prev_Sem_Result",
+    "CGPA",
+    "Academic_Performance",
+    "Internship_Experience",
+    "Extra_Curricular_Score",
+    "Communication_Skills",
+    "Projects_Completed",
+    "Placement"
+  ],
+  "missing_values_before": {
+    "College_ID": 0,
+    "IQ": 0,
+    "Prev_Sem_Result": 0,
+    "CGPA": 0,
+    "Academic_Performance": 0,
+    "Internship_Experience": 0,
+    "Extra_Curricular_Score": 0,
+    "Communication_Skills": 0,
+    "Projects_Completed": 0,
+    "Placement": 0
+  },
+  "duplicate_rows_before": 0,
+  "range_violations_fixed": {
+    "CGPA": {
+      "count": 249,
+      "min_before": 4.54,
+      "max_before": 10.46,
+      "clipped_to": [
+        0.0,
+        10.0
+      ]
+    }
+  },
+  "iqr_outliers_summary": {
+    "IQ": {
+      "count": 61,
+      "pct": 0.61,
+      "iqr_bounds": [
+        57.5,
+        141.5
+      ],
+      "action": "retained (plausible student variance)"
+    },
+    "Prev_Sem_Result": {
+      "count": 0,
+      "pct": 0.0,
+      "iqr_bounds": [
+        2.54,
+        12.54
+      ],
+      "action": "retained (plausible student variance)"
+    },
+    "CGPA": {
+      "count": 0,
+      "pct": 0.0,
+      "iqr_bounds": [
+        2.57,
+        12.49
+      ],
+      "action": "retained (plausible student variance)"
+    },
+    "Academic_Performance": {
+      "count": 0,
+      "pct": 0.0,
+      "iqr_bounds": [
+        -4.5,
+        15.5
+      ],
+      "action": "retained (plausible student variance)"
+    },
+    "Extra_Curricular_Score": {
+      "count": 0,
+      "pct": 0.0,
+      "iqr_bounds": [
+        -7.0,
+        17.0
+      ],
+      "action": "retained (plausible student variance)"
+    },
+    "Communication_Skills": {
+      "count": 0,
+      "pct": 0.0,
+      "iqr_bounds": [
+        -4.5,
+        15.5
+      ],
+      "action": "retained (plausible student variance)"
+    },
+    "Projects_Completed": {
+      "count": 0,
+      "pct": 0.0,
+      "iqr_bounds": [
+        -3.5,
+        8.5
+      ],
+      "action": "retained (plausible student variance)"
+    }
+  },
+  "inconsistent_labels_fixed": 0,
+  "cleaned_shape": [
+    10000,
+    10
+  ],
+  "missing_values_after": {
+    "College_ID": 0,
+    "IQ": 0,
+    "Prev_Sem_Result": 0,
+    "CGPA": 0,
+    "Academic_Performance": 0,
+    "Internship_Experience": 0,
+    "Extra_Curricular_Score": 0,
+    "Communication_Skills": 0,
+    "Projects_Completed": 0,
+    "Placement": 0
+  },
+  "duplicate_rows_after": 0,
+  "target_distribution": {
+    "No": 8341,
+    "Yes": 1659
+  },
+  "target_positive_rate_pct": 16.59
+}

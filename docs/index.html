@@ -1,0 +1,1871 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Performance & Placement Predictor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f3f4f8;
+      --surface: #ffffff;
+      --surface-soft: #f8f9fc;
+      --border: #e5e7eb;
+      --text: #111827;
+      --muted: #4b5563;
+      --indigo: #4f46e5;
+      --indigo-dark: #4338ca;
+      --violet: #7c3aed;
+      --indigo-soft: #eef2ff;
+      --teal: #14b8a6;
+      --blue: #2563eb;
+      --amber: #f59e0b;
+      --pink: #ec4899;
+      --purple: #8b5cf6;
+      --success: #059669;
+      --success-bg: #ecfdf5;
+      --success-border: #a7f3d0;
+      --danger: #e11d48;
+      --danger-bg: #fff1f2;
+      --danger-border: #fecdd3;
+      --code-bg: #1e2235;
+      --shadow-card: 0 1px 2px rgba(17, 24, 39, 0.03), 0 8px 24px rgba(17, 24, 39, 0.04);
+      --radius: 20px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    ::selection { background: var(--indigo-soft); color: var(--indigo); }
+    :focus-visible { outline: 2px solid var(--indigo); outline-offset: 2px; }
+
+    /* ===========================
+       APP SHELL (TOPBAR + LEFT RAIL + MAIN)
+       =========================== */
+    .shell {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 18px 20px 48px;
+      display: grid;
+      grid-template-columns: 58px minmax(0, 1fr);
+      grid-template-rows: auto 1fr;
+      gap: 16px 18px;
+    }
+
+    /* TOP BAR */
+    .topbar {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text);
+    }
+
+    .brand-dot {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.28);
+      flex-shrink: 0;
+    }
+
+    .brand-name {
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .pill-nav {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .pill-link {
+      text-decoration: none;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: #374151;
+      padding: 7px 16px;
+      border-radius: 999px;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .pill-link:hover { color: var(--indigo); background: var(--indigo-soft); }
+    .pill-link.active {
+      background: #111827;
+      color: #ffffff;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .icon-circle {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: #374151;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      cursor: pointer;
+      box-shadow: var(--shadow-card);
+      transition: all 0.15s ease;
+    }
+
+    .icon-circle:hover { border-color: var(--indigo); color: var(--indigo); }
+
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 7px 14px;
+      box-shadow: var(--shadow-card);
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #1f2937;
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #9ca3af;
+    }
+
+    .live-dot.ok {
+      background: var(--success);
+      box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.2);
+    }
+
+    /* LEFT FLOATING ICON RAIL */
+    .rail {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      position: sticky;
+      top: 18px;
+      height: calc(100vh - 36px);
+      max-height: 760px;
+    }
+
+    .rail-group {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 7px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .rail-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      color: #4b5563;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .rail-btn:hover { background: var(--indigo-soft); color: var(--indigo); }
+    .rail-btn.active {
+      background: var(--indigo);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+    }
+
+    /* MAIN CONTENT */
+    .main {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      min-width: 0;
+    }
+
+    .greet-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding: 2px 4px;
+    }
+
+    .greet-title {
+      font-size: clamp(1.5rem, 2.4vw, 1.95rem);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: var(--text);
+      line-height: 1.15;
+    }
+
+    .greet-sub {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .model-switcher {
+      display: inline-flex;
+      gap: 4px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 4px;
+      border-radius: 999px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .model-tab {
+      border: none;
+      background: transparent;
+      color: #374151;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .model-tab:hover { color: var(--indigo); }
+    .model-tab.active {
+      background: var(--indigo);
+      color: #ffffff;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-card);
+      padding: 20px;
+    }
+
+    section[id] { scroll-margin-top: 20px; }
+
+    /* ===========================
+       ROW 1: 3-COLUMN BENTO (MATCHES REFERENCE TOP ROW)
+       =========================== */
+    .row-top {
+      display: grid;
+      grid-template-columns: 1.02fr 1.02fr 1.12fr;
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    /* Card 1: Prediction Snapshot (Total Balance slot) */
+    .snap-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .snap-label { font-size: 0.84rem; font-weight: 600; color: var(--muted); }
+
+    .snap-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--indigo-soft);
+      color: var(--indigo-dark);
+    }
+
+    .snap-verdict {
+      font-size: 2rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--text);
+      line-height: 1.1;
+    }
+
+    .snap-verdict.placed { color: var(--success); }
+    .snap-verdict.not-placed { color: var(--danger); }
+
+    .snap-delta {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .delta-badge {
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: var(--success-bg);
+      color: var(--success);
+      font-family: "IBM Plex Mono", monospace;
+    }
+
+    .delta-badge.bad {
+      background: var(--danger-bg);
+      color: var(--danger);
+    }
+
+    .snap-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 16px 0;
+    }
+
+    .btn-primary-pill {
+      border: none;
+      border-radius: 999px;
+      background: #111827;
+      color: #ffffff;
+      font-size: 0.84rem;
+      font-weight: 700;
+      padding: 10px 14px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: background 0.14s ease, transform 0.12s ease;
+    }
+
+    .btn-primary-pill:hover { background: var(--indigo); transform: translateY(-1px); }
+    .btn-primary-pill:disabled { opacity: 0.7; cursor: wait; }
+
+    .btn-ghost-pill {
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--surface-soft);
+      color: var(--text);
+      font-size: 0.84rem;
+      font-weight: 700;
+      padding: 10px 14px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: all 0.14s ease;
+    }
+
+    .btn-ghost-pill:hover { border-color: var(--indigo); color: var(--indigo); background: var(--indigo-soft); }
+
+    /* 3 Mini Stat Cards (Wallets slot) */
+    .mini-title-row {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .mini-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .mini-stat {
+      border: none;
+      background: var(--surface-soft);
+      border-radius: 12px;
+      padding: 10px 10px;
+    }
+
+    .mini-stat-label { font-size: 12px; font-weight: 700; color: var(--muted); }
+    .mini-stat-val {
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-top: 2px;
+    }
+    .mini-stat-tag {
+      font-size: 12px;
+      font-weight: 700;
+      color: #047857;
+      margin-top: 2px;
+    }
+    .mini-stat-tag.warn { color: #be123c; }
+
+    /* Card 2: 2x2 KPI Quadrant (flattened — no card-inside-card nesting) */
+    .kpi-quad {
+      background: transparent;
+      border: none;
+      box-shadow: none;
+      padding: 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .quad-tile {
+      border-radius: 18px;
+      padding: 18px 17px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      box-shadow: var(--shadow-card);
+      cursor: default;
+      transition: transform 0.14s ease, border-color 0.14s ease;
+    }
+
+    .quad-tile:hover { transform: translateY(-1px); border-color: rgba(79, 70, 229, 0.35); }
+
+    .quad-tile.featured {
+      background: linear-gradient(135deg, #4f46e5 0%, #4338ca 100%);
+      border-color: transparent;
+      color: #ffffff;
+      box-shadow: 0 10px 22px rgba(79, 70, 229, 0.28);
+    }
+
+    .quad-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .quad-label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .quad-tile.featured .quad-label { color: #ffffff; }
+
+    .quad-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      background: var(--surface-soft);
+      color: var(--indigo);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--border);
+    }
+
+    .quad-tile.featured .quad-icon {
+      background: rgba(255, 255, 255, 0.18);
+      border-color: rgba(255, 255, 255, 0.26);
+      color: #ffffff;
+    }
+
+    .quad-val {
+      font-size: 1.7rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      font-variant-numeric: tabular-nums;
+      margin: 12px 0 6px;
+      color: var(--text);
+    }
+
+    .quad-tile.featured .quad-val { color: #ffffff; }
+
+    .quad-foot {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .quad-tile.featured .quad-foot { color: #f5f7ff; }
+
+    /* Card 3: Feature Importance Chart (Total Income slot) */
+    .card-title { font-size: 1.02rem; font-weight: 800; color: var(--text); letter-spacing: -0.015em; }
+    .card-sub { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+
+    .fi-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .fi-row {
+      display: grid;
+      grid-template-columns: 108px minmax(0, 1fr) 44px;
+      align-items: center;
+      gap: 10px;
+      padding: 2px 4px;
+      border-radius: 7px;
+      transition: background 0.14s ease;
+    }
+
+    .fi-row:hover { background: var(--surface-soft); }
+
+    .fi-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: #1f2937;
+      white-space: nowrap;
+    }
+
+    .fi-track {
+      height: 12px;
+      border-radius: 6px;
+      background: #f1f5f9;
+      overflow: hidden;
+    }
+
+    .fi-fill {
+      height: 100%;
+      border-radius: 6px;
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .fi-val {
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted);
+      text-align: right;
+    }
+
+    .fi-axis {
+      display: grid;
+      grid-template-columns: 108px minmax(0, 1fr) 44px;
+      gap: 10px;
+      margin-top: 8px;
+      padding-top: 6px;
+      border-top: 1px solid #f1f5f9;
+    }
+
+    .fi-ticks {
+      display: flex;
+      justify-content: space-between;
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    /* ===========================
+       ROW 2: 2-COLUMN BENTO (LIMIT + FORM ON LEFT, TABLE ON RIGHT)
+       =========================== */
+    .row-mid {
+      display: grid;
+      grid-template-columns: 0.92fr 1.48fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .left-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* Confidence Limit Progress Card (Monthly Spending Limit slot) */
+    .limit-track {
+      margin: 14px 0 10px;
+      height: 12px;
+      border-radius: 999px;
+      background: repeating-linear-gradient(
+        -45deg,
+        #f1f5f9,
+        #f1f5f9 5px,
+        #e5e7eb 5px,
+        #e5e7eb 10px
+      );
+      overflow: hidden;
+    }
+
+    .limit-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #6366f1 0%, #4f46e5 55%, #14b8a6 100%);
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .limit-fill.low {
+      background: linear-gradient(90deg, #fb7185 0%, #e11d48 100%);
+    }
+
+    .limit-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .limit-meta strong { color: var(--text); font-family: "IBM Plex Mono", monospace; }
+
+    /* Interactive Predictor Form Card (My Cards slot) */
+    .form-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .preset-row { display: flex; gap: 5px; flex-wrap: wrap; }
+
+    .preset-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: #374151;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .preset-btn:hover { border-color: var(--indigo); color: var(--indigo); background: var(--indigo-soft); }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px 14px;
+    }
+
+    .field { display: flex; flex-direction: column; gap: 4px; }
+
+    .field-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .field-top label { font-size: 12px; font-weight: 600; color: #1f2937; }
+
+    .field-num {
+      width: 60px;
+      padding: 3px 6px;
+      border: 1px solid #d1d5db;
+      border-radius: 7px;
+      background: #f9fafb;
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+      text-align: right;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--indigo);
+      cursor: pointer;
+      height: 5px;
+    }
+
+    .intern-row {
+      grid-column: 1 / -1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      margin-top: 2px;
+    }
+
+    .intern-row span { font-size: 12.5px; font-weight: 600; color: #1f2937; }
+
+    .toggle-group {
+      display: inline-flex;
+      gap: 3px;
+      background: #e5e7eb;
+      padding: 3px;
+      border-radius: 8px;
+    }
+
+    .toggle-opt {
+      border: none;
+      background: transparent;
+      color: #374151;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .toggle-opt.active { background: var(--indigo); color: #ffffff; }
+
+    .predict-submit {
+      margin-top: 12px;
+      width: 100%;
+      padding: 11px 16px;
+      border: none;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #6366f1 0%, #4f46e5 100%);
+      color: #ffffff;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(79, 70, 229, 0.25);
+      transition: transform 0.12s ease;
+    }
+
+    .predict-submit:hover { transform: translateY(-1px); }
+    .predict-submit:disabled { opacity: 0.7; cursor: wait; }
+
+    /* Right Stack: Recent Predictions Table + FastAPI Strip */
+    .right-stack { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+
+    .table-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .table-tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .search-input {
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 0.82rem;
+      font-family: inherit;
+      color: var(--text);
+      width: 190px;
+    }
+
+    .search-input:focus { border-color: var(--indigo); background: #fff; outline: none; }
+
+    .filter-pill {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: #374151;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .filter-pill.active { background: #111827; border-color: #111827; color: #ffffff; }
+
+    .table-wrap { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.83rem;
+      min-width: 560px;
+    }
+
+    thead th {
+      text-align: left;
+      padding: 10px 12px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+      background: var(--surface-soft);
+      border-bottom: 1px solid var(--border);
+    }
+
+    thead th:first-child { border-radius: 10px 0 0 10px; }
+    thead th:last-child { border-radius: 0 10px 10px 0; }
+
+    tbody td {
+      padding: 11px 12px;
+      border-bottom: 1px solid #f1f5f9;
+      color: #1f2937;
+      font-weight: 500;
+    }
+
+    tbody tr:hover td { background: #fbfcfe; }
+    tbody tr:last-child td { border-bottom: none; }
+
+    .mono { font-family: "IBM Plex Mono", monospace; font-size: 0.8rem; }
+
+    .status-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .status-tag.placed { background: var(--success-bg); color: var(--success); }
+    .status-tag.not-placed { background: var(--danger-bg); color: var(--danger); }
+
+    .status-tag .s-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+    /* Live FastAPI Panel */
+    .api-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .code-box {
+      background: var(--code-bg);
+      border-radius: 13px;
+      padding: 12px 14px;
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 11.5px;
+      line-height: 1.5;
+      color: #e2e8f0;
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    .c-label { color: #94a3b8; font-size: 11px; display: block; margin-bottom: 4px; }
+    .c-key { color: #93c5fd; }
+    .c-str { color: #6ee7b7; }
+    .c-num { color: #fde68a; }
+
+    /* ===========================
+       BELOW-THE-FOLD: GALLERY & PIPELINE
+       =========================== */
+    .gallery-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .gallery-filters {
+      display: inline-flex;
+      gap: 4px;
+      background: #f1f5f9;
+      padding: 4px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+
+    .g-filter-btn {
+      border: none;
+      background: transparent;
+      color: #374151;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .g-filter-btn.active { background: #111827; color: #ffffff; }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .fig-card {
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      overflow: hidden;
+      background: #fff;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.15s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+
+    .fig-card.wide { grid-column: span 2; }
+    .fig-card:hover { transform: translateY(-2px); border-color: rgba(79, 70, 229, 0.4); box-shadow: 0 12px 26px rgba(17, 24, 39, 0.08); }
+    .fig-stage { background: #fbfcfe; padding: 10px; flex: 1; display: flex; align-items: center; justify-content: center; }
+    .fig-card img { width: 100%; height: 220px; object-fit: contain; display: block; }
+    .fig-meta { padding: 11px 14px; border-top: 1px solid var(--border); }
+    .fig-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .fig-title { font-size: 0.88rem; font-weight: 700; color: var(--text); }
+    .fig-insight { font-size: 0.78rem; color: var(--muted); margin-top: 3px; }
+    .fig-tag { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+    .fig-tag.eda { background: var(--indigo-soft); color: var(--indigo-dark); }
+    .fig-tag.eval { background: var(--success-bg); color: var(--success); }
+
+    /* Pipeline Stepper */
+    .pipeline-track {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 6px;
+      margin-top: 12px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .pipe-btn {
+      flex: 1;
+      min-width: 104px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      border-radius: 14px;
+      padding: 12px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .pipe-btn.active { border-color: var(--indigo); background: var(--indigo-soft); }
+    .pipe-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: #fff;
+      color: var(--indigo);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid #e0e7ff;
+    }
+    .pipe-btn.active .pipe-icon { background: var(--indigo); color: #fff; border-color: var(--indigo); }
+    .pipe-label { font-size: 11.5px; font-weight: 700; color: #1f2937; text-align: center; line-height: 1.25; }
+    .pipe-arrow { color: var(--muted); margin-top: 26px; flex-shrink: 0; }
+
+    .pipe-detail {
+      margin-top: 14px;
+      padding: 13px 16px;
+      border-radius: 13px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .pipe-detail-file { font-family: "IBM Plex Mono", monospace; font-size: 12px; background: var(--indigo-soft); color: var(--indigo-dark); padding: 4px 10px; border-radius: 7px; font-weight: 600; }
+
+    .impact-banner {
+      display: grid;
+      grid-template-columns: 1.45fr 0.85fr;
+      gap: 18px;
+    }
+
+    .tech-row { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; margin-top: 12px; }
+    .tech-logo { display: inline-flex; align-items: center; gap: 7px; font-size: 0.84rem; font-weight: 700; color: #1f2937; }
+
+    .impact-card {
+      background: linear-gradient(135deg, #4f46e5 0%, #4338ca 100%);
+      color: #ffffff;
+      border-radius: var(--radius);
+      padding: 22px 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 12px 28px rgba(79, 70, 229, 0.25);
+    }
+
+    /* Tooltip & Lightbox */
+    .tooltip {
+      position: fixed;
+      pointer-events: none;
+      background: #111827;
+      color: #f9fafb;
+      padding: 7px 11px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      opacity: 0;
+      transition: opacity 0.12s ease;
+      z-index: 300;
+    }
+    .tooltip.show { opacity: 1; }
+
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.8);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 999;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox-inner { background: #fff; border-radius: 18px; max-width: 1000px; width: 100%; padding: 18px 20px; }
+    .lightbox-bar { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+    .lb-btn { border: 1px solid var(--border); background: var(--surface-soft); color: #111827; padding: 6px 11px; border-radius: 8px; cursor: pointer; font-weight: 700; font-size: 12px; }
+    #lightboxBody img { width: 100%; max-height: 70vh; object-fit: contain; display: block; margin: 0 auto; }
+
+    /* Responsive */
+    @media (max-width: 1180px) {
+      .row-top { grid-template-columns: 1fr 1fr; }
+      .row-top > .card:last-child { grid-column: 1 / -1; }
+      .row-mid { grid-template-columns: 1fr; }
+      .impact-banner { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 820px) {
+      .shell { grid-template-columns: 1fr; padding: 14px 12px 36px; }
+      .rail { display: none; }
+      .row-top { grid-template-columns: 1fr; }
+      .gallery-grid { grid-template-columns: 1fr; }
+      .fig-card.wide { grid-column: span 1; }
+      .api-grid { grid-template-columns: 1fr; }
+      .pill-nav { order: 3; width: 100%; overflow-x: auto; justify-content: flex-start; }
+    }
+
+    @media (max-width: 520px) {
+      .form-grid { grid-template-columns: 1fr; }
+      .mini-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .snap-actions { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell" id="overview">
+    <!-- TOP BAR -->
+    <header class="topbar">
+      <a href="#overview" class="brand">
+        <span class="brand-dot">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+        </span>
+        <span class="brand-name">PlacementIQ</span>
+      </a>
+
+      <nav class="pill-nav" aria-label="Primary navigation">
+        <a class="pill-link active" href="#overview">Overview</a>
+        <a class="pill-link" href="#predictor">Predict</a>
+        <a class="pill-link" href="#history">Activity</a>
+        <a class="pill-link" href="#charts">Charts</a>
+        <a class="pill-link" href="#api">API</a>
+        <a class="pill-link" href="#pipeline">Pipeline</a>
+      </nav>
+
+      <div class="topbar-right">
+        <a class="icon-circle" href="https://github.com/SarjeshNistane/student-placement-prediction" target="_blank" title="View GitHub Repository" aria-label="Open Swagger Docs">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        </a>
+        <div class="status-chip">
+          <span class="live-dot" id="statusDot"></span>
+          <span id="statusText">Checking API</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- LEFT FLOATING ICON RAIL -->
+    <aside class="rail" aria-label="Section shortcuts">
+      <div class="rail-group">
+        <a class="rail-btn active" href="#overview" title="Overview">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        </a>
+        <a class="rail-btn" href="#predictor" title="Live Predictor">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="8.5 12.5 11 15 16 9.5"/></svg>
+        </a>
+        <a class="rail-btn" href="#history" title="Prediction Activity">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+        </a>
+        <a class="rail-btn" href="#charts" title="Charts & EDA">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        </a>
+        <a class="rail-btn" href="#api" title="FastAPI Payload">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+        </a>
+        <a class="rail-btn" href="#pipeline" title="Pipeline">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+        </a>
+      </div>
+
+      <div class="rail-group">
+        <a class="rail-btn" href="https://github.com/SarjeshNistane/student-placement-prediction" target="_blank" title="View GitHub Repository">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        </a>
+      </div>
+    </aside>
+
+    <!-- MAIN WORKSPACE -->
+    <main class="main">
+      <!-- GREETING HEADER -->
+      <div class="greet-row">
+        <div>
+          <h1 class="greet-title">Student Placement Overview</h1>
+          <p class="greet-sub">Predict outcomes, monitor model metrics, and track placement drivers across 10,000 students.</p>
+        </div>
+        <div class="model-switcher" id="modelSwitcher" role="tablist" aria-label="Select classification model"></div>
+      </div>
+
+      <!-- ROW 1: 3-COLUMN BENTO -->
+      <section class="row-top">
+        <!-- Col 1: Prediction Snapshot (Total Balance slot) -->
+        <div class="card">
+          <div class="snap-head">
+            <span class="snap-label">Current Prediction</span>
+            <span class="snap-pill" id="snapModelPill">Random Forest</span>
+          </div>
+          <div class="snap-verdict" id="snapVerdict">READY</div>
+          <div class="snap-delta">
+            <span class="delta-badge" id="snapConf">--</span>
+            <span id="snapSub">Score a student profile live</span>
+          </div>
+
+          <div class="snap-actions">
+            <button type="button" class="btn-primary-pill" id="quickPredictBtn" onclick="runPrediction()">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+              Predict Now
+            </button>
+            <button type="button" class="btn-ghost-pill" id="copyBtnTop" onclick="copyJson()">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              Copy JSON
+            </button>
+          </div>
+
+          <div class="mini-title-row">Active Student Snapshot &nbsp;·&nbsp; <span id="datasetSummary">10,000 records</span></div>
+          <div class="mini-grid">
+            <div class="mini-stat">
+              <div class="mini-stat-label">IQ Score</div>
+              <div class="mini-stat-val" id="snapIQ">115</div>
+              <div class="mini-stat-tag" id="snapIQTag">Strong</div>
+            </div>
+            <div class="mini-stat">
+              <div class="mini-stat-label">CGPA</div>
+              <div class="mini-stat-val" id="snapCGPA">8.6</div>
+              <div class="mini-stat-tag" id="snapCGPATag">High</div>
+            </div>
+            <div class="mini-stat">
+              <div class="mini-stat-label">Projects</div>
+              <div class="mini-stat-val" id="snapProj">3</div>
+              <div class="mini-stat-tag" id="snapProjTag">Ready</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Col 2: 2x2 KPI Quadrant -->
+        <div class="kpi-quad">
+          <div class="quad-tile featured">
+            <div class="quad-top">
+              <span class="quad-label">Model Accuracy</span>
+              <span class="quad-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></span>
+            </div>
+            <div class="quad-val" id="qAcc">--</div>
+            <div class="quad-foot" id="qAccFoot">Test split · n = 2,000</div>
+          </div>
+
+          <div class="quad-tile">
+            <div class="quad-top">
+              <span class="quad-label">Precision</span>
+              <span class="quad-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg></span>
+            </div>
+            <div class="quad-val" id="qPrec">--</div>
+            <div class="quad-foot">Placed accuracy</div>
+          </div>
+
+          <div class="quad-tile">
+            <div class="quad-top">
+              <span class="quad-label">Recall</span>
+              <span class="quad-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/></svg></span>
+            </div>
+            <div class="quad-val" id="qRec">--</div>
+            <div class="quad-foot">True placed caught</div>
+          </div>
+
+          <div class="quad-tile">
+            <div class="quad-top">
+              <span class="quad-label">F1-Score</span>
+              <span class="quad-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><polyline points="8.5 12.5 11 15 16 9.5"/></svg></span>
+            </div>
+            <div class="quad-val" id="qF1">--</div>
+            <div class="quad-foot" id="qAucFoot">ROC-AUC: --</div>
+          </div>
+        </div>
+
+        <!-- Col 3: Feature Importance Chart -->
+        <div class="card">
+          <div class="card-title">Feature Importance</div>
+          <div class="card-sub">Random Forest mean decrease in impurity</div>
+          <div class="fi-list" id="fiList"></div>
+          <div class="fi-axis">
+            <span></span>
+            <div class="fi-ticks" id="fiTicks">
+              <span>0.00</span><span>0.15</span><span>0.30</span>
+            </div>
+            <span></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ROW 2: 2-COLUMN BENTO (LIMIT + PREDICTOR ON LEFT, ACTIVITY + API ON RIGHT) -->
+      <section class="row-mid">
+        <!-- Left Stack -->
+        <div class="left-stack">
+          <!-- Confidence Probability Gauge (Monthly Spending Limit slot) -->
+          <div class="card">
+            <div class="card-title">Placement Probability</div>
+            <div class="limit-track">
+              <div class="limit-fill" id="limitFill"></div>
+            </div>
+            <div class="limit-meta">
+              <span><strong id="limitProb">--</strong> chance of placement</span>
+              <span><strong>100%</strong> max</span>
+            </div>
+          </div>
+
+          <!-- Interactive Predictor Form (My Cards slot) -->
+          <div class="card" id="predictor">
+            <div class="form-head">
+              <div class="card-title">Student Profile Inputs</div>
+              <div class="preset-row">
+                <button type="button" class="preset-btn" onclick="applyPreset('strong')">High</button>
+                <button type="button" class="preset-btn" onclick="applyPreset('borderline')">Mid</button>
+                <button type="button" class="preset-btn" onclick="applyPreset('low')">At-Risk</button>
+              </div>
+            </div>
+
+            <form id="predictForm">
+              <div class="form-grid">
+                <div class="field">
+                  <div class="field-top"><label for="IQ">IQ Score</label><input class="field-num" id="IQ" type="number" min="40" max="160" value="115" /></div>
+                  <input id="IQ_range" type="range" min="40" max="160" step="1" value="115" />
+                </div>
+                <div class="field">
+                  <div class="field-top"><label for="CGPA">CGPA</label><input class="field-num" id="CGPA" type="number" min="0" max="10" step="0.1" value="8.6" /></div>
+                  <input id="CGPA_range" type="range" min="4" max="10" step="0.1" value="8.6" />
+                </div>
+                <div class="field">
+                  <div class="field-top"><label for="Prev_Sem_Result">Prev Sem</label><input class="field-num" id="Prev_Sem_Result" type="number" min="0" max="10" step="0.1" value="8.2" /></div>
+                  <input id="Prev_Sem_Result_range" type="range" min="4" max="10" step="0.1" value="8.2" />
+                </div>
+                <div class="field">
+                  <div class="field-top"><label for="Academic_Performance">Academic Perf</label><input class="field-num" id="Academic_Performance" type="number" min="1" max="10" value="8" /></div>
+                  <input id="Academic_Performance_range" type="range" min="1" max="10" step="1" value="8" />
+                </div>
+                <div class="field">
+                  <div class="field-top"><label for="Communication_Skills">Communication</label><input class="field-num" id="Communication_Skills" type="number" min="1" max="10" value="8" /></div>
+                  <input id="Communication_Skills_range" type="range" min="1" max="10" step="1" value="8" />
+                </div>
+                <div class="field">
+                  <div class="field-top"><label for="Extra_Curricular_Score">Extra-Curr</label><input class="field-num" id="Extra_Curricular_Score" type="number" min="0" max="10" value="7" /></div>
+                  <input id="Extra_Curricular_Score_range" type="range" min="0" max="10" step="1" value="7" />
+                </div>
+                <div class="field" style="grid-column: 1 / -1;">
+                  <div class="field-top"><label for="Projects_Completed">Projects Completed</label><input class="field-num" id="Projects_Completed" type="number" min="0" max="20" value="3" /></div>
+                  <input id="Projects_Completed_range" type="range" min="0" max="10" step="1" value="3" />
+                </div>
+                <div class="intern-row">
+                  <span>Internship Experience</span>
+                  <div class="toggle-group" role="group" aria-label="Internship Experience">
+                    <button type="button" class="toggle-opt active" data-intern="Yes" onclick="setInternship('Yes')">Yes</button>
+                    <button type="button" class="toggle-opt" data-intern="No" onclick="setInternship('No')">No</button>
+                  </div>
+                </div>
+              </div>
+              <button type="submit" class="predict-submit" id="predictBtn">Predict Outcome</button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Right Stack -->
+        <div class="right-stack">
+          <!-- Recent Predictions Table (Recent Activities slot) -->
+          <div class="card" id="history">
+            <div class="table-head">
+              <div>
+                <div class="card-title">Recent Predictions</div>
+                <div class="card-sub">Live log of scored student profiles</div>
+              </div>
+              <div class="table-tools">
+                <input class="search-input" id="historySearch" type="search" placeholder="Search profile..." oninput="renderHistory()" />
+                <button type="button" class="filter-pill active" data-hf="all" onclick="setHistoryFilter('all')">All</button>
+                <button type="button" class="filter-pill" data-hf="Placed" onclick="setHistoryFilter('Placed')">Placed</button>
+                <button type="button" class="filter-pill" data-hf="Not Placed" onclick="setHistoryFilter('Not Placed')">Not Placed</button>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Profile</th>
+                    <th>IQ / CGPA</th>
+                    <th>Projects</th>
+                    <th>Confidence</th>
+                    <th>Status</th>
+                    <th>Time</th>
+                  </tr>
+                </thead>
+                <tbody id="historyBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Live FastAPI JSON Inspector -->
+          <div class="card" id="api">
+            <div class="table-head" style="margin-bottom: 4px;">
+              <div>
+                <div class="card-title">FastAPI Live Inspector</div>
+                <div class="card-sub"><code>POST /predict</code> — live JSON preview (exact Decision Tree export in browser; FastAPI locally)</div>
+              </div>
+              <button type="button" class="btn-ghost-pill" style="padding: 7px 14px; font-size: 12px;" id="copyBtn" onclick="copyJson()">Copy JSON</button>
+            </div>
+            <div class="api-grid">
+              <pre class="code-box" id="reqCode"><span class="c-label">// Request</span>{}</pre>
+              <pre class="code-box" id="resCode"><span class="c-label">// Response (200 OK)</span>{}</pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- BELOW THE FOLD: EDA & EVALUATION GALLERY -->
+      <section class="card" id="charts">
+        <div class="gallery-head">
+          <div>
+            <div class="card-title" style="font-size:1.12rem;">EDA &amp; Model Evaluation Charts</div>
+            <div class="card-sub">9 generated visualizations — click any chart to inspect full size</div>
+          </div>
+          <div class="gallery-filters">
+            <button type="button" class="g-filter-btn active" data-filter="all" onclick="filterGallery('all')">All (9)</button>
+            <button type="button" class="g-filter-btn" data-filter="eda" onclick="filterGallery('eda')">EDA (5)</button>
+            <button type="button" class="g-filter-btn" data-filter="eval" onclick="filterGallery('eval')">Evaluation (4)</button>
+          </div>
+        </div>
+        <div class="gallery-grid" id="galleryGrid"></div>
+      </section>
+
+      <!-- INTERACTIVE PIPELINE -->
+      <section class="card" id="pipeline">
+        <div class="card-title" style="font-size:1.12rem;">Project Pipeline</div>
+        <div class="card-sub">Click any stage to view implementation details</div>
+        <div class="pipeline-track" id="pipelineTrack"></div>
+        <div class="pipe-detail">
+          <div>
+            <div style="font-weight:800;color:var(--indigo);font-size:0.9rem;" id="pipeDetailTitle">1. Data Collection</div>
+            <div style="font-size:0.84rem;color:#374151;" id="pipeDetailDesc">Loading...</div>
+          </div>
+          <code class="pipe-detail-file" id="pipeDetailFile">data/raw/</code>
+        </div>
+      </section>
+
+      <!-- TECH STACK & IMPACT -->
+      <section class="impact-banner">
+        <div class="card">
+          <div class="card-title">Overview &amp; Technologies</div>
+          <p style="font-size:0.86rem;color:#374151;margin-top:6px;">
+            End-to-end placement prediction pipeline combining data validation (249 CGPA range fixes), domain feature engineering, stratified 5-fold cross-validation across Logistic Regression, Decision Tree, and Random Forest, and real-time FastAPI serving.
+          </p>
+          <div class="tech-row">
+            <span class="tech-logo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 2C7.4 2 7.8 4 7.8 4v2.4h4.4v.9H5.6S2 6.8 2 11.7s3.2 4.3 3.2 4.3H7v-2.1s-.1-3.1 3-3.1h4.6s2.6 0 2.6-2.5V4.3S17.6 2 12 2zm-2 1.7a.9.9 0 1 1 0 1.8.9.9 0 0 1 0-1.8z" fill="#3776AB"/><path d="M12 22c4.6 0 4.2-2 4.2-2v-2.4h-4.4v-.9h6.6S22 17.2 22 12.3s-3.2-4.3-3.2-4.3H17v2.1s.1 3.1-3 3.1H9.4s-2.6 0-2.6 2.5v4S6.4 22 12 22zm2-1.7a.9.9 0 1 1 0-1.8.9.9 0 0 1 0 1.8z" fill="#FFD43B"/></svg>Python</span>
+            <span class="tech-logo"><svg width="24" height="20" viewBox="0 0 28 24" fill="none"><ellipse cx="10.5" cy="14" rx="8.5" ry="7" fill="#3499CD"/><circle cx="20.5" cy="8.5" r="5.5" fill="#F89939"/></svg>Scikit-learn</span>
+            <span class="tech-logo"><svg width="20" height="22" viewBox="0 0 24 24" fill="none"><rect x="3.5" y="2" width="3.2" height="20" rx="1" fill="#150458"/><rect x="8.8" y="6" width="3.2" height="5" rx="1" fill="#FFCA00"/><rect x="8.8" y="13" width="3.2" height="9" rx="1" fill="#150458"/><rect x="14.1" y="2" width="3.2" height="10" rx="1" fill="#150458"/><rect x="14.1" y="14" width="3.2" height="4" rx="1" fill="#E70488"/><rect x="19" y="5" width="3" height="17" rx="1" fill="#150458"/></svg>Pandas</span>
+            <span class="tech-logo"><svg width="20" height="22" viewBox="0 0 24 24" fill="none"><polygon points="12,1.5 21.5,6.8 21.5,17.2 12,22.5 2.5,17.2 2.5,6.8" fill="#4DABCF"/><polygon points="12,1.5 21.5,6.8 12,12 2.5,6.8" fill="#4D77CF"/></svg>NumPy</span>
+            <span class="tech-logo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10.5" fill="#009688"/><path d="M13.3 5L6.8 13.1h4.6l-1 5.9 6.8-8.1h-4.6L13.3 5z" fill="#fff"/></svg>FastAPI</span>
+          </div>
+        </div>
+
+        <aside class="impact-card">
+          <div style="font-size:12px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;">Impact</div>
+          <p style="font-size:0.9rem;line-height:1.55;color:#ffffff;">
+            Helps educators and placement cells identify at-risk students early and take data-driven interventions to improve placement outcomes.
+          </p>
+          <p style="font-size:0.78rem;color:#f5f7ff;padding-top:8px;border-top:1px solid rgba(255,255,255,0.28);">
+            Note: Near-perfect Random Forest accuracy reflects clean threshold rules in this public synthetic dataset. See <strong>reports/FINAL_REPORT.md</strong>.
+          </p>
+        </aside>
+      </section>
+    </main>
+  </div>
+
+  <div class="tooltip" id="tooltip"></div>
+
+  <div class="lightbox" id="lightbox" onclick="closeLightbox(event)">
+    <div class="lightbox-inner" onclick="event.stopPropagation()">
+      <div class="lightbox-bar">
+        <div>
+          <strong id="lightboxTitle">Chart</strong>
+          <div id="lightboxInsight" style="font-size:0.82rem;color:var(--muted);margin-top:2px;"></div>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="lb-btn" onclick="stepLightbox(-1)">← Prev</button>
+          <button type="button" class="lb-btn" onclick="stepLightbox(1)">Next →</button>
+          <button type="button" class="lb-btn" onclick="closeLightboxDirect()">Close</button>
+        </div>
+      </div>
+      <div id="lightboxBody"></div>
+    </div>
+  </div>
+
+  <script>
+    const SLIDER_FIELDS = ["IQ", "CGPA", "Prev_Sem_Result", "Academic_Performance", "Communication_Skills", "Extra_Curricular_Score", "Projects_Completed"];
+    const BAR_COLORS = ["#4f46e5", "#2563eb", "#14b8a6", "#f59e0b", "#ec4899", "#8b5cf6", "#059669"];
+    const SHORT_LABELS = {
+      IQ: "IQ Score", CGPA_x_Comm: "CGPA × Comm", Communication_Skills: "Comm Skills",
+      CGPA: "CGPA", Projects_Completed: "Projects", Avg_Academic_Score: "Avg Academics",
+      Prev_Sem_Result: "Prev Sem", Practical_Exposure: "Practical Exp", Skill_Index: "Skill Index",
+      Academic_Momentum: "Momentum", Extra_Curricular_Score: "Extra-Curr",
+      Academic_Performance: "Academic Perf", Internship_Binary: "Internship",
+    };
+
+    const PRESETS = {
+      strong: { label: "High Performer", IQ: 118, CGPA: 8.8, Prev_Sem_Result: 8.4, Academic_Performance: 8, Communication_Skills: 9, Extra_Curricular_Score: 8, Projects_Completed: 4, Internship_Experience: "Yes" },
+      borderline: { label: "Borderline", IQ: 108, CGPA: 8.1, Prev_Sem_Result: 7.7, Academic_Performance: 7, Communication_Skills: 8, Extra_Curricular_Score: 6, Projects_Completed: 2, Internship_Experience: "Yes" },
+      low: { label: "At-Risk", IQ: 92, CGPA: 6.1, Prev_Sem_Result: 6.3, Academic_Performance: 5, Communication_Skills: 4, Extra_Curricular_Score: 3, Projects_Completed: 1, Internship_Experience: "No" },
+    };
+
+    const FIGURE_META = {
+      "01_target_distribution.png": { title: "Target Distribution", group: "eda", wide: false, insight: "8,341 Not Placed (83.4%) vs 1,659 Placed (16.6%)." },
+      "02_feature_distributions.png": { title: "Feature Distributions by Outcome", group: "eda", wide: true, insight: "Placed students cluster at higher CGPA, IQ, Comm & 2+ Projects." },
+      "03_correlation_heatmap.png": { title: "Correlation Heatmap", group: "eda", wide: false, insight: "Top linear links: Communication, CGPA, Prev Sem (+0.32)." },
+      "04_placement_drivers.png": { title: "Key Placement Drivers", group: "eda", wide: true, insight: "Placement jumps from 2.1% (1 project) to 24.2% (2+ projects)." },
+      "05_key_feature_boxplots.png": { title: "Key Feature Boxplots", group: "eda", wide: false, insight: "Clear median separation across CGPA, IQ, and Communication." },
+      "06_model_comparison.png": { title: "Model Comparison Chart", group: "eval", wide: false, insight: "Random Forest beats LogReg (F1 0.997 vs 0.681)." },
+      "07_confusion_matrices.png": { title: "Confusion Matrices", group: "eval", wide: true, insight: "Random Forest: 1,668 TN, 0 FP, 2 FN, 330 TP (n = 2,000)." },
+      "08_roc_curves.png": { title: "ROC Curves Comparison", group: "eval", wide: false, insight: "AUC: LogReg 0.9455, Tree 0.9985, RF 1.0000." },
+      "09_feature_importance.png": { title: "Random Forest Feature Importance", group: "eval", wide: false, insight: "IQ (0.304) and CGPA × Comm (0.170) lead splits." },
+    };
+
+    const PIPELINE_STEPS = [
+      { title: "Data Collection", desc: "Public 10,000-row student placement dataset across 100 colleges.", file: "data/raw/college_student_placement_dataset.csv", icon: `<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.66 3.58 3 8 3s8-1.34 8-3V5"/>` },
+      { title: "Data Cleaning", desc: "Clipped 249 CGPA values > 10.0, verified 0 nulls/dupes, retained 61 valid IQ outliers.", file: "src/data_cleaning.py", icon: `<polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>` },
+      { title: "Feature Eng.", desc: "Dropped College_ID; built Academic_Momentum, Skill_Index, Practical_Exposure, CGPA_x_Comm.", file: "src/feature_engineering.py", icon: `<rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="3" x2="9" y2="21"/>` },
+      { title: "Training", desc: "LogReg, Decision Tree & Random Forest with balanced class weights and 80/20 split.", file: "src/train_and_evaluate.py", icon: `<circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>` },
+      { title: "Evaluation", desc: "5-fold stratified CV plus Accuracy, Precision, Recall, F1-Score, ROC-AUC & confusion matrices.", file: "outputs/metrics/model_comparison.json", icon: `<line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>` },
+      { title: "FastAPI", desc: "REST endpoints for /predict, /model-info, and /dashboard-data serving the saved model.", file: "api/app.py", icon: `<path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/>` },
+      { title: "Predictions", desc: "Live web UI displaying probabilities, prediction history, and diagnostic charts.", file: "web/index.html", icon: `<rect x="2" y="3" width="20" height="14" rx="2"/><polyline points="8 11 10.5 13.5 16 8"/>` },
+    ];
+
+    let modelsCache = {};
+    let internshipValue = "Yes";
+    let activePresetName = "Custom Profile";
+    let historyItems = [
+      { profile: "High Performer", iq: 118, cgpa: 8.8, projects: 4, conf: 99.91, status: "Placed", time: "Sample" },
+      { profile: "At-Risk Student", iq: 92, cgpa: 6.1, projects: 1, conf: 99.95, status: "Not Placed", time: "Sample" },
+    ];
+    let historyFilter = "all";
+    let allFigures = [];
+    let visibleFigures = [];
+    let currentFilter = "all";
+    let lightboxIndex = 0;
+    let lastRawJson = "";
+
+    let staticTreeModel = null;
+    const STATIC_FIGURES = [
+      "01_target_distribution.png", "02_feature_distributions.png", "03_correlation_heatmap.png",
+      "04_placement_drivers.png", "05_key_feature_boxplots.png", "06_model_comparison.png",
+      "07_confusion_matrices.png", "08_roc_curves.png", "09_feature_importance.png"
+    ];
+
+    function engineerFeaturesJS(p) {
+      const intern = p.Internship_Experience === "Yes" ? 1 : 0;
+      return {
+        IQ: p.IQ,
+        Prev_Sem_Result: p.Prev_Sem_Result,
+        CGPA: p.CGPA,
+        Academic_Performance: p.Academic_Performance,
+        Internship_Binary: intern,
+        Extra_Curricular_Score: p.Extra_Curricular_Score,
+        Communication_Skills: p.Communication_Skills,
+        Projects_Completed: p.Projects_Completed,
+        Academic_Momentum: p.CGPA - p.Prev_Sem_Result,
+        Avg_Academic_Score: (p.CGPA + p.Prev_Sem_Result) / 2.0,
+        Skill_Index: (p.Communication_Skills + p.Extra_Curricular_Score) / 2.0,
+        Practical_Exposure: p.Projects_Completed + 2 * intern,
+        CGPA_x_Comm: p.CGPA * p.Communication_Skills,
+      };
+    }
+
+    function predictWithTree(p) {
+      const feats = engineerFeaturesJS(p);
+      let node = staticTreeModel.tree;
+      while (!node.leaf) {
+        node = feats[node.feature] <= node.threshold ? node.left : node.right;
+      }
+      const proba = node.proba_placed;
+      const isPlaced = proba >= 0.5;
+      return {
+        prediction: isPlaced ? "Placed" : "Not Placed",
+        confidence: Number(((isPlaced ? proba : 1 - proba) * 100).toFixed(2)),
+        placement_probability_pct: Number((proba * 100).toFixed(2)),
+        model_used: staticTreeModel.model_name,
+      };
+    }
+
+
+    function updateSnapshot() {
+      const iq = parseInt(document.getElementById("IQ").value, 10) || 0;
+      const cgpa = parseFloat(document.getElementById("CGPA").value) || 0;
+      const proj = parseInt(document.getElementById("Projects_Completed").value, 10) || 0;
+      document.getElementById("snapIQ").textContent = iq;
+      document.getElementById("snapIQTag").textContent = iq >= 110 ? "Strong" : iq >= 95 ? "Avg" : "Low";
+      document.getElementById("snapIQTag").className = `mini-stat-tag ${iq < 95 ? "warn" : ""}`;
+      document.getElementById("snapCGPA").textContent = cgpa.toFixed(1);
+      document.getElementById("snapCGPATag").textContent = cgpa >= 8.0 ? "High" : cgpa >= 6.8 ? "Mid" : "Low";
+      document.getElementById("snapCGPATag").className = `mini-stat-tag ${cgpa < 6.8 ? "warn" : ""}`;
+      document.getElementById("snapProj").textContent = proj;
+      document.getElementById("snapProjTag").textContent = proj >= 2 ? "Ready" : "Need 2+";
+      document.getElementById("snapProjTag").className = `mini-stat-tag ${proj < 2 ? "warn" : ""}`;
+    }
+
+    SLIDER_FIELDS.forEach((id) => {
+      const num = document.getElementById(id);
+      const rng = document.getElementById(`${id}_range`);
+      rng.addEventListener("input", () => { num.value = rng.value; activePresetName = "Custom Profile"; updateSnapshot(); });
+      num.addEventListener("input", () => {
+        const v = parseFloat(num.value);
+        if (!Number.isNaN(v)) rng.value = Math.min(Math.max(v, parseFloat(rng.min)), parseFloat(rng.max));
+        activePresetName = "Custom Profile";
+        updateSnapshot();
+      });
+    });
+
+    function setInternship(val) {
+      internshipValue = val;
+      document.querySelectorAll(".toggle-opt").forEach((b) => b.classList.toggle("active", b.dataset.intern === val));
+    }
+
+    function applyPreset(key) {
+      const p = PRESETS[key];
+      if (!p) return;
+      activePresetName = p.label;
+      SLIDER_FIELDS.forEach((id) => {
+        document.getElementById(id).value = p[id];
+        document.getElementById(`${id}_range`).value = p[id];
+      });
+      setInternship(p.Internship_Experience);
+      updateSnapshot();
+      runPrediction();
+    }
+
+    const tooltipEl = document.getElementById("tooltip");
+    function showTip(evt, text) {
+      tooltipEl.textContent = text;
+      tooltipEl.style.left = `${evt.clientX + 12}px`;
+      tooltipEl.style.top = `${evt.clientY - 34}px`;
+      tooltipEl.classList.add("show");
+    }
+    function hideTip() { tooltipEl.classList.remove("show"); }
+
+    function selectModel(modelName) {
+      const m = modelsCache[modelName]?.test_metrics;
+      if (!m) return;
+      document.querySelectorAll(".model-tab").forEach((b) => b.classList.toggle("active", b.dataset.model === modelName));
+      document.getElementById("snapModelPill").textContent = modelName;
+      document.getElementById("qAcc").textContent = `${(m.accuracy * 100).toFixed(2)}%`;
+      document.getElementById("qAccFoot").textContent = `${modelName} · n = 2,000`;
+      document.getElementById("qPrec").textContent = `${(m.precision * 100).toFixed(2)}%`;
+      document.getElementById("qRec").textContent = `${(m.recall * 100).toFixed(2)}%`;
+      document.getElementById("qF1").textContent = `${(m.f1_score * 100).toFixed(2)}%`;
+      document.getElementById("qAucFoot").textContent = `ROC-AUC: ${m.roc_auc.toFixed(4)}`;
+    }
+
+    function renderFeatureImportance(fi) {
+      const entries = Object.entries(fi).slice(0, 6);
+      const maxVal = entries.length ? entries[0][1] : 0.3;
+      const axisMax = Math.ceil(maxVal * 10) / 10;
+      document.getElementById("fiList").innerHTML = entries.map(([name, val], i) => {
+        const pct = Math.max(5, (val / axisMax) * 100);
+        const color = BAR_COLORS[i % BAR_COLORS.length];
+        const label = SHORT_LABELS[name] || name.replaceAll("_", " ");
+        return `
+          <div class="fi-row" onmousemove="showTip(event, '${name}: ${(val * 100).toFixed(2)}%')" onmouseleave="hideTip()">
+            <span class="fi-label">${label}</span>
+            <div class="fi-track"><div class="fi-fill" style="width:${pct.toFixed(1)}%;background:${color}"></div></div>
+            <span class="fi-val">${val.toFixed(3)}</span>
+          </div>`;
+      }).join("");
+      document.getElementById("fiTicks").innerHTML = `<span>0.00</span><span>${(axisMax / 2).toFixed(2)}</span><span>${axisMax.toFixed(2)}</span>`;
+    }
+
+    function setHistoryFilter(val) {
+      historyFilter = val;
+      document.querySelectorAll(".filter-pill").forEach((b) => b.classList.toggle("active", b.dataset.hf === val));
+      renderHistory();
+    }
+
+    function renderHistory() {
+      const q = (document.getElementById("historySearch").value || "").trim().toLowerCase();
+      const rows = historyItems.filter((item) => {
+        if (historyFilter !== "all" && item.status !== historyFilter) return false;
+        if (q && !item.profile.toLowerCase().includes(q) && !item.status.toLowerCase().includes(q)) return false;
+        return true;
+      }).slice(0, 6);
+
+      document.getElementById("historyBody").innerHTML = rows.length ? rows.map((r) => `
+        <tr>
+          <td><strong>${r.profile}</strong></td>
+          <td class="mono">${r.iq} / ${Number(r.cgpa).toFixed(1)}</td>
+          <td class="mono">${r.projects}</td>
+          <td class="mono">${r.conf.toFixed(2)}%</td>
+          <td><span class="status-tag ${r.status === "Placed" ? "placed" : "not-placed"}"><span class="s-dot"></span>${r.status}</span></td>
+          <td style="color:var(--muted);font-size:0.78rem;">${r.time}</td>
+        </tr>`).join("") : `<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:18px;">No matching predictions</td></tr>`;
+    }
+
+    function highlightJson(obj, label) {
+      const lines = Object.entries(obj).map(([k, v], i, arr) => {
+        const comma = i < arr.length - 1 ? "," : "";
+        const valHtml = typeof v === "string" ? `<span class="c-str">"${v}"</span>` : `<span class="c-num">${v}</span>`;
+        return `  <span class="c-key">"${k}"</span>: ${valHtml}${comma}`;
+      });
+      return `<span class="c-label">${label}</span>{\n${lines.join("\n")}\n}`;
+    }
+
+    async function copyJson() {
+      try {
+        await navigator.clipboard.writeText(lastRawJson || "{}");
+        ["copyBtn", "copyBtnTop"].forEach((id) => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          const prev = el.textContent;
+          el.textContent = "Copied!";
+          setTimeout(() => { el.textContent = prev.includes("Copy") ? "Copy JSON" : prev; }, 1300);
+        });
+      } catch {}
+    }
+
+    async function runPrediction() {
+      const btn = document.getElementById("predictBtn");
+      const qBtn = document.getElementById("quickPredictBtn");
+      btn.disabled = true;
+      qBtn.disabled = true;
+      btn.textContent = "Predicting...";
+
+      const payload = {
+        IQ: parseInt(document.getElementById("IQ").value, 10),
+        CGPA: parseFloat(document.getElementById("CGPA").value),
+        Prev_Sem_Result: parseFloat(document.getElementById("Prev_Sem_Result").value),
+        Academic_Performance: parseInt(document.getElementById("Academic_Performance").value, 10),
+        Communication_Skills: parseInt(document.getElementById("Communication_Skills").value, 10),
+        Extra_Curricular_Score: parseInt(document.getElementById("Extra_Curricular_Score").value, 10),
+        Projects_Completed: parseInt(document.getElementById("Projects_Completed").value, 10),
+        Internship_Experience: internshipValue,
+      };
+      document.getElementById("reqCode").innerHTML = highlightJson(payload, "// Request Body");
+
+      try {
+        let data;
+        if (staticTreeModel) {
+          data = predictWithTree(payload);
+        } else {
+          const res = await fetch("/predict", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          });
+          data = await res.json();
+          if (!res.ok) throw new Error(data.detail || "Prediction failed");
+        }
+
+        const isPlaced = data.prediction === "Placed";
+        const verdict = document.getElementById("snapVerdict");
+        verdict.textContent = isPlaced ? "PLACED" : "NOT PLACED";
+        verdict.className = `snap-verdict ${isPlaced ? "placed" : "not-placed"}`;
+
+        const badge = document.getElementById("snapConf");
+        badge.textContent = `${data.confidence.toFixed(1)}%`;
+        badge.className = `delta-badge ${isPlaced ? "" : "bad"}`;
+        document.getElementById("snapSub").textContent = `confidence · ${data.model_used}`;
+
+        const fill = document.getElementById("limitFill");
+        fill.style.width = `${data.placement_probability_pct}%`;
+        fill.className = `limit-fill ${isPlaced ? "" : "low"}`;
+        document.getElementById("limitProb").textContent = `${data.placement_probability_pct.toFixed(2)}%`;
+
+        document.getElementById("resCode").innerHTML = highlightJson(data, "// Response (200 OK)");
+        lastRawJson = JSON.stringify({ request: payload, response: data }, null, 2);
+
+        const now = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+        historyItems.unshift({
+          profile: activePresetName,
+          iq: payload.IQ,
+          cgpa: payload.CGPA,
+          projects: payload.Projects_Completed,
+          conf: data.confidence,
+          status: data.prediction,
+          time: now,
+        });
+        historyItems = historyItems.slice(0, 12);
+        renderHistory();
+      } catch (err) {
+        document.getElementById("snapVerdict").textContent = "ERROR";
+        document.getElementById("snapSub").textContent = err.message;
+      } finally {
+        btn.disabled = false;
+        qBtn.disabled = false;
+        btn.textContent = "Predict Outcome";
+      }
+    }
+
+    function renderPipeline(activeIdx = 0) {
+      document.getElementById("pipelineTrack").innerHTML = PIPELINE_STEPS.map((s, i) => `
+        <button type="button" class="pipe-btn ${i === activeIdx ? "active" : ""}" onclick="renderPipeline(${i})">
+          <span class="pipe-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${s.icon}</svg></span>
+          <span class="pipe-label">${i + 1}. ${s.title}</span>
+        </button>
+        ${i < PIPELINE_STEPS.length - 1 ? `<svg class="pipe-arrow" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="13 6 19 12 13 18"/></svg>` : ""}
+      `).join("");
+      const cur = PIPELINE_STEPS[activeIdx];
+      document.getElementById("pipeDetailTitle").textContent = `${activeIdx + 1}. ${cur.title}`;
+      document.getElementById("pipeDetailDesc").textContent = cur.desc;
+      document.getElementById("pipeDetailFile").textContent = cur.file;
+    }
+
+    function getFigureInfo(fname) {
+      return FIGURE_META[fname] || { title: fname, group: "eda", wide: false, insight: "" };
+    }
+
+    function renderGallery() {
+      visibleFigures = allFigures.filter((f) => currentFilter === "all" || getFigureInfo(f).group === currentFilter);
+      document.getElementById("galleryGrid").innerHTML = visibleFigures.map((fname, idx) => {
+        const info = getFigureInfo(fname);
+        return `
+          <article class="fig-card ${info.wide ? "wide" : ""}" onclick="openLightboxByIndex(${idx})">
+            <div class="fig-stage"><img src="./figures/${fname}" alt="${info.title}" loading="lazy" /></div>
+            <div class="fig-meta">
+              <div class="fig-top">
+                <span class="fig-title">${info.title}</span>
+                <span class="fig-tag ${info.group}">${info.group === "eval" ? "Evaluation" : "EDA"}</span>
+              </div>
+              <p class="fig-insight">${info.insight}</p>
+            </div>
+          </article>`;
+      }).join("");
+    }
+
+    function filterGallery(filter) {
+      currentFilter = filter;
+      document.querySelectorAll(".g-filter-btn").forEach((b) => b.classList.toggle("active", b.dataset.filter === filter));
+      renderGallery();
+    }
+
+    function openLightboxByIndex(idx) {
+      if (!visibleFigures.length) return;
+      lightboxIndex = (idx + visibleFigures.length) % visibleFigures.length;
+      const fname = visibleFigures[lightboxIndex];
+      const info = getFigureInfo(fname);
+      const body = document.getElementById("lightboxBody");
+      body.innerHTML = "";
+      const img = document.createElement("img");
+      img.src = `./figures/${fname}`;
+      img.alt = info.title;
+      body.appendChild(img);
+      document.getElementById("lightboxTitle").textContent = info.title;
+      document.getElementById("lightboxInsight").textContent = info.insight;
+      document.getElementById("lightbox").classList.add("open");
+    }
+
+    function stepLightbox(delta) { openLightboxByIndex(lightboxIndex + delta); }
+    function closeLightboxDirect() { document.getElementById("lightbox").classList.remove("open"); }
+    function closeLightbox(event) { if (event.target.id === "lightbox") closeLightboxDirect(); }
+    document.addEventListener("keydown", (e) => {
+      if (!document.getElementById("lightbox").classList.contains("open")) return;
+      if (e.key === "Escape") closeLightboxDirect();
+      if (e.key === "ArrowRight") stepLightbox(1);
+      if (e.key === "ArrowLeft") stepLightbox(-1);
+    });
+
+    // Update active pill nav & rail icon on click
+    document.querySelectorAll(".pill-link").forEach((a) => {
+      a.addEventListener("click", () => {
+        document.querySelectorAll(".pill-link").forEach((el) => el.classList.remove("active"));
+        a.classList.add("active");
+      });
+    });
+    document.querySelectorAll(".rail-btn").forEach((a) => {
+      if (!a.getAttribute("href")?.startsWith("#")) return;
+      a.addEventListener("click", () => {
+        document.querySelectorAll(".rail-btn").forEach((el) => el.classList.remove("active"));
+        a.classList.add("active");
+      });
+    });
+
+    async function loadDashboard() {
+      renderPipeline(0);
+      renderHistory();
+      updateSnapshot();
+      try {
+        const [comp, eda, tree] = await Promise.all([
+          fetch("./metrics/model_comparison.json").then((r) => r.json()),
+          fetch("./metrics/eda_summary.json").then((r) => r.json()),
+          fetch("./model_tree.json").then((r) => r.json()),
+        ]);
+        staticTreeModel = tree;
+        document.getElementById("statusDot").classList.add("ok");
+        document.getElementById("statusText").textContent = "Live Demo";
+        const data = { comparison: comp, eda, figures: STATIC_FIGURES };
+        modelsCache = comp.models;
+        document.getElementById("datasetSummary").textContent = `${(data.eda.row_count || 0).toLocaleString()} records · ${data.eda.unique_colleges || 0} colleges`;
+
+        const shortName = { "Logistic Regression": "LogReg", "Decision Tree": "Tree", "Random Forest": "RF" };
+        document.getElementById("modelSwitcher").innerHTML = Object.keys(modelsCache).map((name) =>
+          `<button type="button" class="model-tab" data-model="${name}" title="${name}" onclick="selectModel('${name}')">${shortName[name] || name}</button>`
+        ).join("");
+
+        selectModel(comp.best_model);
+        renderFeatureImportance(comp.random_forest_feature_importance || {});
+        allFigures = data.figures || [];
+        renderGallery();
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    document.getElementById("predictForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      runPrediction();
+    });
+
+    loadDashboard().then(() => runPrediction());
+  </script>
+</body>
+</html>

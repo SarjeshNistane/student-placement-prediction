@@ -1,0 +1,178 @@
+{
+  "best_model": "Random Forest",
+  "train_size": 8000,
+  "test_size": 2000,
+  "models": {
+    "Logistic Regression": {
+      "cv_5fold": {
+        "accuracy_mean": 0.8488,
+        "f1_mean": 0.6589,
+        "f1_std": 0.0076,
+        "roc_auc_mean": 0.9405
+      },
+      "test_metrics": {
+        "accuracy": 0.867,
+        "precision": 0.5657,
+        "recall": 0.8554,
+        "f1_score": 0.6811,
+        "roc_auc": 0.9455
+      },
+      "confusion_matrix": [
+        [
+          1450,
+          218
+        ],
+        [
+          48,
+          284
+        ]
+      ],
+      "classification_report": {
+        "Not Placed": {
+          "precision": 0.9679572763684913,
+          "recall": 0.8693045563549161,
+          "f1-score": 0.915982312065698,
+          "support": 1668.0
+        },
+        "Placed": {
+          "precision": 0.5657370517928287,
+          "recall": 0.8554216867469879,
+          "f1-score": 0.6810551558752997,
+          "support": 332.0
+        },
+        "accuracy": 0.867,
+        "macro avg": {
+          "precision": 0.76684716408066,
+          "recall": 0.862363121550952,
+          "f1-score": 0.7985187339704989,
+          "support": 2000.0
+        },
+        "weighted avg": {
+          "precision": 0.9011887190889313,
+          "recall": 0.867,
+          "f1-score": 0.8769844041380919,
+          "support": 2000.0
+        }
+      }
+    },
+    "Decision Tree": {
+      "cv_5fold": {
+        "accuracy_mean": 0.9975,
+        "f1_mean": 0.9925,
+        "f1_std": 0.0027,
+        "roc_auc_mean": 0.9988
+      },
+      "test_metrics": {
+        "accuracy": 0.9965,
+        "precision": 0.9822,
+        "recall": 0.997,
+        "f1_score": 0.9895,
+        "roc_auc": 0.9985
+      },
+      "confusion_matrix": [
+        [
+          1662,
+          6
+        ],
+        [
+          1,
+          331
+        ]
+      ],
+      "classification_report": {
+        "Not Placed": {
+          "precision": 0.9993986770895971,
+          "recall": 0.9964028776978417,
+          "f1-score": 0.9978985289702792,
+          "support": 1668.0
+        },
+        "Placed": {
+          "precision": 0.9821958456973294,
+          "recall": 0.9969879518072289,
+          "f1-score": 0.9895366218236173,
+          "support": 332.0
+        },
+        "accuracy": 0.9965,
+        "macro avg": {
+          "precision": 0.9907972613934632,
+          "recall": 0.9966954147525353,
+          "f1-score": 0.9937175753969483,
+          "support": 2000.0
+        },
+        "weighted avg": {
+          "precision": 0.9965430070784806,
+          "recall": 0.9965,
+          "f1-score": 0.9965104523839334,
+          "support": 2000.0
+        }
+      }
+    },
+    "Random Forest": {
+      "cv_5fold": {
+        "accuracy_mean": 0.999,
+        "f1_mean": 0.997,
+        "f1_std": 0.0026,
+        "roc_auc_mean": 1.0
+      },
+      "test_metrics": {
+        "accuracy": 0.999,
+        "precision": 1.0,
+        "recall": 0.994,
+        "f1_score": 0.997,
+        "roc_auc": 1.0
+      },
+      "confusion_matrix": [
+        [
+          1668,
+          0
+        ],
+        [
+          2,
+          330
+        ]
+      ],
+      "classification_report": {
+        "Not Placed": {
+          "precision": 0.9988023952095808,
+          "recall": 1.0,
+          "f1-score": 0.9994008388256441,
+          "support": 1668.0
+        },
+        "Placed": {
+          "precision": 1.0,
+          "recall": 0.9939759036144579,
+          "f1-score": 0.9969788519637462,
+          "support": 332.0
+        },
+        "accuracy": 0.999,
+        "macro avg": {
+          "precision": 0.9994011976047904,
+          "recall": 0.9969879518072289,
+          "f1-score": 0.9981898453946951,
+          "support": 2000.0
+        },
+        "weighted avg": {
+          "precision": 0.9990011976047903,
+          "recall": 0.999,
+          "f1-score": 0.9989987890065691,
+          "support": 2000.0
+        }
+      }
+    }
+  },
+  "random_forest_feature_importance": {
+    "IQ": 0.3042,
+    "CGPA_x_Comm": 0.1704,
+    "Communication_Skills": 0.1414,
+    "CGPA": 0.101,
+    "Projects_Completed": 0.0991,
+    "Avg_Academic_Score": 0.0674,
+    "Prev_Sem_Result": 0.049,
+    "Practical_Exposure": 0.0344,
+    "Skill_Index": 0.0161,
+    "Academic_Momentum": 0.0072,
+    "Extra_Curricular_Score": 0.0044,
+    "Academic_Performance": 0.0027,
+    "Internship_Binary": 0.0027
+  }
+}

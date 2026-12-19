@@ -1,0 +1,34 @@
+{
+  "best_model_name": "Random Forest",
+  "feature_columns": [
+    "IQ",
+    "Prev_Sem_Result",
+    "CGPA",
+    "Academic_Performance",
+    "Internship_Binary",
+    "Extra_Curricular_Score",
+    "Communication_Skills",
+    "Projects_Completed",
+    "Academic_Momentum",
+    "Avg_Academic_Score",
+    "Skill_Index",
+    "Practical_Exposure",
+    "CGPA_x_Comm"
+  ],
+  "test_metrics": {
+    "accuracy": 0.999,
+    "precision": 1.0,
+    "recall": 0.994,
+    "f1_score": 0.997,
+    "roc_auc": 1.0
+  },
+  "cv_5fold": {
+    "accuracy_mean": 0.999,
+    "f1_mean": 0.997,
+    "f1_std": 0.0026,
+    "roc_auc_mean": 1.0
+  },
+  "train_size": 8000,
+  "test_size": 2000,
+  "random_state": 42
+}
