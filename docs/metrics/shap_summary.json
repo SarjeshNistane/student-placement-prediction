@@ -1,0 +1,21 @@
+{
+  "model_explained": "Random Forest (first CV fold base estimator inside CalibratedClassifierCV)",
+  "sample_size": 300,
+  "base_value": 0.4995,
+  "mean_abs_shap": {
+    "IQ": 0.1778,
+    "Communication_Skills": 0.1168,
+    "CGPA": 0.1039,
+    "CGPA_x_Comm": 0.0864,
+    "Projects_Completed": 0.0792,
+    "Avg_Academic_Score": 0.0443,
+    "Prev_Sem_Result": 0.0285,
+    "Practical_Exposure": 0.0246,
+    "Skill_Index": 0.0109,
+    "Internship_Binary": 0.0047,
+    "Academic_Momentum": 0.0036,
+    "Extra_Curricular_Score": 0.0028,
+    "Academic_Performance": 0.0016
+  },
+  "note": "SHAP values explain how features contribute to model predictions on synthetic data; they represent statistical associations learned by the model, not causal effects."
+}

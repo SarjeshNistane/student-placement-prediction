@@ -1,0 +1,45 @@
+{
+  "models": {
+    "logistic_regression": {
+      "with_iq": {
+        "num_features": 13,
+        "cv_f1_mean": 0.6589,
+        "cv_roc_auc_mean": 0.9405,
+        "test_accuracy": 0.867,
+        "test_f1": 0.6811,
+        "test_roc_auc": 0.9455,
+        "test_pr_auc": 0.7785
+      },
+      "without_iq": {
+        "num_features": 12,
+        "cv_f1_mean": 0.5425,
+        "cv_roc_auc_mean": 0.8789,
+        "test_accuracy": 0.7895,
+        "test_f1": 0.5601,
+        "test_roc_auc": 0.8851,
+        "test_pr_auc": 0.65
+      }
+    },
+    "random_forest": {
+      "with_iq": {
+        "num_features": 13,
+        "cv_f1_mean": 0.997,
+        "cv_roc_auc_mean": 1.0,
+        "test_accuracy": 0.999,
+        "test_f1": 0.997,
+        "test_roc_auc": 1.0,
+        "test_pr_auc": 1.0
+      },
+      "without_iq": {
+        "num_features": 12,
+        "cv_f1_mean": 0.6364,
+        "cv_roc_auc_mean": 0.9211,
+        "test_accuracy": 0.8715,
+        "test_f1": 0.6281,
+        "test_roc_auc": 0.9252,
+        "test_pr_auc": 0.781
+      }
+    }
+  },
+  "finding": "Removing IQ drops Random Forest 5-fold CV F1 from 0.9970 to 0.6364 (delta = -0.3606). In this synthetic dataset, IQ is part of the data-generation threshold rules, so retaining it is necessary to study the dataset accurately. However, IQ should NOT be assumed to measure real-world employability in institutional deployments."
+}

@@ -1,5 +1,9 @@
 {
+  "model_version": "2.0.0",
+  "best_model_id": "random_forest",
   "best_model_name": "Random Forest",
+  "selection_criterion": "5-fold Stratified CV F1-score on training split only (tie-break: CV ROC-AUC)",
+  "calibration_method": "isotonic",
   "feature_columns": [
     "IQ",
     "Prev_Sem_Result",
@@ -15,20 +19,27 @@
     "Practical_Exposure",
     "CGPA_x_Comm"
   ],
-  "test_metrics": {
-    "accuracy": 0.999,
-    "precision": 1.0,
-    "recall": 0.994,
-    "f1_score": 0.997,
-    "roc_auc": 1.0
-  },
+  "duplicate_feature_rows": 0,
   "cv_5fold": {
-    "accuracy_mean": 0.999,
-    "f1_mean": 0.997,
-    "f1_std": 0.0026,
-    "roc_auc_mean": 1.0
+    "accuracy_mean": 0.9991,
+    "precision_mean": 1.0,
+    "recall_mean": 0.9947,
+    "f1_mean": 0.9974,
+    "f1_std": 0.0028,
+    "roc_auc_mean": 1.0,
+    "pr_auc_mean": 1.0
+  },
+  "test_metrics": {
+    "accuracy": 0.9985,
+    "precision": 0.994,
+    "recall": 0.997,
+    "f1_score": 0.9955,
+    "roc_auc": 1.0,
+    "pr_auc": 1.0,
+    "brier_score": 0.000789
   },
   "train_size": 8000,
   "test_size": 2000,
-  "random_state": 42
+  "random_state": 42,
+  "synthetic_data_notice": "Trained on synthetic student placement data for educational/experimental purposes only."
 }

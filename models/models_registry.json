@@ -1,0 +1,96 @@
+{
+  "model_version": "2.0.0",
+  "best_model_id": "random_forest",
+  "feature_columns": [
+    "IQ",
+    "Prev_Sem_Result",
+    "CGPA",
+    "Academic_Performance",
+    "Internship_Binary",
+    "Extra_Curricular_Score",
+    "Communication_Skills",
+    "Projects_Completed",
+    "Academic_Momentum",
+    "Avg_Academic_Score",
+    "Skill_Index",
+    "Practical_Exposure",
+    "CGPA_x_Comm"
+  ],
+  "models": {
+    "logistic_regression": {
+      "model_id": "logistic_regression",
+      "display_name": "Logistic Regression",
+      "artifact": "logistic_regression.joblib",
+      "calibration_method": "sigmoid",
+      "model_version": "2.0.0",
+      "cv_5fold": {
+        "accuracy_mean": 0.8488,
+        "precision_mean": 0.5268,
+        "recall_mean": 0.8802,
+        "f1_mean": 0.6589,
+        "f1_std": 0.0076,
+        "roc_auc_mean": 0.9405,
+        "pr_auc_mean": 0.7881
+      },
+      "test_metrics": {
+        "accuracy": 0.903,
+        "precision": 0.7828,
+        "recall": 0.5753,
+        "f1_score": 0.6632,
+        "roc_auc": 0.9455,
+        "pr_auc": 0.7787,
+        "brier_score": 0.068285
+      }
+    },
+    "decision_tree": {
+      "model_id": "decision_tree",
+      "display_name": "Decision Tree",
+      "artifact": "decision_tree.joblib",
+      "calibration_method": "isotonic",
+      "model_version": "2.0.0",
+      "cv_5fold": {
+        "accuracy_mean": 0.9979,
+        "precision_mean": 0.9911,
+        "recall_mean": 0.9962,
+        "f1_mean": 0.9936,
+        "f1_std": 0.0048,
+        "roc_auc_mean": 0.9984,
+        "pr_auc_mean": 0.9967
+      },
+      "test_metrics": {
+        "accuracy": 0.9995,
+        "precision": 1.0,
+        "recall": 0.997,
+        "f1_score": 0.9985,
+        "roc_auc": 0.9985,
+        "pr_auc": 0.9975,
+        "brier_score": 0.000847
+      }
+    },
+    "random_forest": {
+      "model_id": "random_forest",
+      "display_name": "Random Forest",
+      "artifact": "random_forest.joblib",
+      "calibration_method": "isotonic",
+      "model_version": "2.0.0",
+      "cv_5fold": {
+        "accuracy_mean": 0.9991,
+        "precision_mean": 1.0,
+        "recall_mean": 0.9947,
+        "f1_mean": 0.9974,
+        "f1_std": 0.0028,
+        "roc_auc_mean": 1.0,
+        "pr_auc_mean": 1.0
+      },
+      "test_metrics": {
+        "accuracy": 0.9985,
+        "precision": 0.994,
+        "recall": 0.997,
+        "f1_score": 0.9955,
+        "roc_auc": 1.0,
+        "pr_auc": 1.0,
+        "brier_score": 0.000789
+      }
+    }
+  }
+}

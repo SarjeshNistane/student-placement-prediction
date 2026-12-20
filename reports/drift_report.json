@@ -1,0 +1,85 @@
+{
+  "mode": "training_vs_held_out_test_demo",
+  "reference_rows": 8000,
+  "comparison_rows": 2000,
+  "drifted_features_by_psi": [],
+  "numeric_drift": {
+    "IQ": {
+      "ref_mean": 99.5329,
+      "cur_mean": 99.2275,
+      "psi": 0.0068,
+      "psi_status": "no_significant_drift",
+      "ks_statistic": 0.0198,
+      "ks_p_value": 0.5565,
+      "ks_significant_at_0_05": false
+    },
+    "Prev_Sem_Result": {
+      "ref_mean": 7.5524,
+      "cur_mean": 7.4689,
+      "psi": 0.0063,
+      "psi_status": "no_significant_drift",
+      "ks_statistic": 0.0329,
+      "ks_p_value": 0.0621,
+      "ks_significant_at_0_05": false
+    },
+    "CGPA": {
+      "ref_mean": 7.5455,
+      "cur_mean": 7.4596,
+      "psi": 0.0064,
+      "psi_status": "no_significant_drift",
+      "ks_statistic": 0.0355,
+      "ks_p_value": 0.0349,
+      "ks_significant_at_0_05": true
+    },
+    "Academic_Performance": {
+      "ref_mean": 5.5559,
+      "cur_mean": 5.5085,
+      "psi": 0.0054,
+      "psi_status": "no_significant_drift",
+      "ks_statistic": 0.019,
+      "ks_p_value": 0.6062,
+      "ks_significant_at_0_05": false
+    },
+    "Extra_Curricular_Score": {
+      "ref_mean": 4.9509,
+      "cur_mean": 5.051,
+      "psi": 0.0062,
+      "psi_status": "no_significant_drift",
+      "ks_statistic": 0.0234,
+      "ks_p_value": 0.3431,
+      "ks_significant_at_0_05": false
+    },
+    "Communication_Skills": {
+      "ref_mean": 5.5672,
+      "cur_mean": 5.54,
+      "psi": 0.0028,
+      "psi_status": "no_significant_drift",
+      "ks_statistic": 0.0104,
+      "ks_p_value": 0.9949,
+      "ks_significant_at_0_05": false
+    },
+    "Projects_Completed": {
+      "ref_mean": 2.5055,
+      "cur_mean": 2.545,
+      "psi": 0.0033,
+      "psi_status": "no_significant_drift",
+      "ks_statistic": 0.0196,
+      "ks_p_value": 0.5647,
+      "ks_significant_at_0_05": false
+    }
+  },
+  "categorical_drift": {
+    "Internship_Experience": {
+      "reference_distribution": {
+        "No": 0.605,
+        "Yes": 0.395
+      },
+      "comparison_distribution": {
+        "No": 0.598,
+        "Yes": 0.402
+      },
+      "max_abs_shift": 0.007
+    }
+  },
+  "interpretation": "PSI < 0.10: stable | 0.10\u20130.25: moderate shift | >= 0.25: significant drift. Because no live production stream exists, this comparison is a monitoring demonstration."
+}

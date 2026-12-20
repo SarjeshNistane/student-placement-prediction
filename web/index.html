@@ -1387,7 +1387,7 @@
       transition: all 0.15s ease;
     }
 
-    .collapse-btn:hover { background: var(--sec-c); color: #ffffff; border-color: var(--sec-c); }
+    .collapse-btn:hover { background: #b45309; color: #ffffff; border-color: #b45309; }
     .collapse-btn .chev { transition: transform 0.2s ease; }
     .collapse-btn[aria-expanded="true"] .chev { transform: rotate(180deg); }
 
@@ -1647,6 +1647,231 @@
       color: var(--muted);
       margin-top: 2px;
       line-height: 1.3;
+    }
+
+    .notice-banner {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 18px;
+      border-radius: 14px;
+      background: rgba(254, 243, 199, 0.72);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(217, 119, 6, 0.30);
+      color: #78350f;
+      font-size: 0.87rem;
+      line-height: 1.45;
+      font-weight: 500;
+    }
+
+    .fi-toggle {
+      display: inline-flex;
+      gap: 4px;
+      background: rgba(15, 23, 42, 0.06);
+      padding: 3px;
+      border-radius: 999px;
+      margin-top: 10px;
+    }
+
+    .fi-tab {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .fi-tab.active {
+      background: #0f172a;
+      color: #ffffff;
+    }
+
+    .extra-metrics-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .metric-chip {
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(15, 23, 42, 0.09);
+      color: var(--text-secondary);
+    }
+
+    .batch-dropzone {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 26px 20px;
+      margin-top: 16px;
+      border-radius: 16px;
+      border: 2px dashed rgba(14, 116, 144, 0.34);
+      background: rgba(255, 255, 255, 0.56);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .batch-dropzone:hover,
+    .batch-dropzone.dragover {
+      border-color: #0e7490;
+      background: rgba(255, 255, 255, 0.86);
+      transform: translateY(-1px);
+    }
+
+    .batch-dropzone input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    .batch-drop-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      background: rgba(14, 116, 144, 0.12);
+      color: #0e7490;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .batch-drop-title { font-size: 0.96rem; font-weight: 700; color: var(--text); }
+    .batch-drop-sub { font-size: 0.82rem; color: var(--muted); }
+    .batch-file-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(15, 118, 110, 0.12);
+      color: #0f766e;
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .batch-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .batch-btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .batch-kpis {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .batch-kpi {
+      border-radius: 14px;
+      padding: 12px 14px;
+      background: rgba(255, 255, 255, 0.68);
+      border: 1px solid rgba(15, 23, 42, 0.08);
+    }
+
+    .batch-kpi-label { font-size: 0.74rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+    .batch-kpi-val { font-family: "IBM Plex Mono", monospace; font-size: 1.25rem; font-weight: 800; color: var(--text); margin-top: 2px; }
+    .batch-kpi.good .batch-kpi-val { color: var(--success); }
+    .batch-kpi.warn .batch-kpi-val { color: var(--danger); }
+
+    .batch-table-wrap {
+      margin-top: 14px;
+      overflow-x: auto;
+      border-radius: 14px;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      background: rgba(255, 255, 255, 0.62);
+    }
+
+    .batch-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+      min-width: 620px;
+    }
+
+    .batch-table th {
+      text-align: left;
+      padding: 10px 14px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--text-secondary);
+      background: rgba(241, 245, 249, 0.82);
+      border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+    }
+
+    .batch-table td {
+      padding: 10px 14px;
+      border-bottom: 1px solid rgba(15, 23, 42, 0.05);
+      color: var(--text);
+    }
+
+    .batch-table tr:last-child td { border-bottom: none; }
+
+    .batch-pill {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 800;
+    }
+
+    .batch-pill.placed { background: var(--success-bg); color: var(--success); border: 1px solid var(--success-border); }
+    .batch-pill.not-placed { background: var(--danger-bg); color: var(--danger); border: 1px solid var(--danger-border); }
+
+    .batch-summary {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.65);
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    .batch-errors {
+      margin-top: 10px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: var(--danger-bg);
+      border: 1px solid var(--danger-border);
+      color: var(--danger);
+      font-size: 0.82rem;
+      line-height: 1.5;
+    }
+
+    @media (max-width: 720px) {
+      .batch-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
 
     /* Pipeline Stepper */
@@ -2135,11 +2360,25 @@
 
         <!-- Feature Importance Horizontal Bar Chart -->
         <div class="card">
-          <div class="card-title">
-            Feature Importance
-            <span class="info-tip" tabindex="0" role="button" aria-label="Explain Feature Importance" data-tip="Shows which student attributes the Random Forest model relies on most when deciding between Placed and Not Placed. Larger bars mean stronger influence.">i</span>
+          <div class="card-sub">
+            Compare how each tuned, calibrated model performed across 5-fold CV and 2,000 unseen test students.
+            <div class="extra-metrics-row">
+              <span class="metric-chip" id="chipCvF1">CV F1: --</span>
+              <span class="metric-chip" id="chipPrAuc">Test PR-AUC: --</span>
+              <span class="metric-chip" id="chipBrier">Brier (Cal): --</span>
+              <span class="metric-chip" id="chipCal">Calibration: --</span>
+            </div>
           </div>
-          <div class="card-sub">Top factors influencing Random Forest placement decisions (mean decrease in impurity)</div>
+          <div class="card-title" style="margin-top:16px;">
+            Feature Importance
+            <span class="info-tip" tabindex="0" role="button" aria-label="Explain Feature Importance" data-tip="Compare three distinct importance measurements: tree impurity (MDI), test-set permutation F1 drop, and global SHAP impact. All show model association, not causation.">i</span>
+          </div>
+          <div class="fi-toggle" role="tablist" aria-label="Feature importance method">
+            <button type="button" class="fi-tab active" data-fi="mdi" onclick="setFiMode('mdi')">Impurity (MDI)</button>
+            <button type="button" class="fi-tab" data-fi="perm" onclick="setFiMode('perm')">Permutation</button>
+            <button type="button" class="fi-tab" data-fi="shap" onclick="setFiMode('shap')">SHAP (|Mean|)</button>
+          </div>
+          <div class="card-sub" id="fiSubtitle">Random Forest mean decrease in impurity (association, not causation)</div>
           <div class="fi-list" id="fiList"></div>
           <div class="fi-axis">
             <span></span>
@@ -2174,7 +2413,67 @@
 
           <div class="inspector-body" id="inspectorBody" hidden>
             <pre class="code-box" id="reqCode"><span class="c-label">// Request Body</span>{}</pre>
-            <pre class="code-box" id="resCode"><span class="c-label">// Response (200 OK)</span>{}</pre>
+            <pre class="code-box" id="resCode"><span class="c-label">// Response</span>{}</pre>
+          </div>
+        </div>
+
+        <!-- CSV Batch Prediction (FastAPI Backend) -->
+        <div class="card" id="batch">
+          <div class="inspector-head">
+            <div class="inspector-title-group">
+              <div class="card-title">CSV Batch Prediction</div>
+              <span class="method-pill">POST /predict/batch</span>
+              <span class="card-sub" style="margin-top:0;">Upload student rows to score in bulk (max 2 MB · not persisted on server)</span>
+            </div>
+            <div class="inspector-actions">
+              <button type="button" class="btn-ghost-pill" style="padding:8px 14px;font-size:0.84rem;" onclick="downloadSampleCsv()">Download Sample CSV</button>
+              <span class="snap-pill" id="batchModelBadge">Model: Random Forest</span>
+            </div>
+          </div>
+
+          <label class="batch-dropzone" id="batchDropzone" for="batchFileInput">
+            <input type="file" id="batchFileInput" accept=".csv" aria-label="Upload CSV for batch prediction" />
+            <span class="batch-drop-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            </span>
+            <span class="batch-drop-title">Drop a CSV file here, or click to browse</span>
+            <span class="batch-drop-sub">Required columns: IQ, Prev_Sem_Result, CGPA, Academic_Performance, Internship_Experience, Extra_Curricular_Score, Communication_Skills, Projects_Completed</span>
+            <span class="batch-file-chip" id="batchFileChip" hidden></span>
+          </label>
+
+          <div class="batch-row">
+            <span class="card-sub" style="margin-top:0;" id="batchHint">Ready to score with the active calibrated model selected in Section B.</span>
+            <div class="batch-btn-group">
+              <button type="button" class="collapse-btn" id="batchRunBtn" onclick="runBatchPrediction()">Run Batch Prediction</button>
+              <button type="button" class="btn-ghost-pill" id="batchDownloadBtn" onclick="downloadBatchCsv()" hidden style="padding:9px 15px;font-size:0.86rem;">Download Results CSV</button>
+            </div>
+          </div>
+
+          <div class="batch-kpis" id="batchKpis" hidden>
+            <div class="batch-kpi"><div class="batch-kpi-label">Total Rows</div><div class="batch-kpi-val" id="bkTotal">0</div></div>
+            <div class="batch-kpi"><div class="batch-kpi-label">Processed</div><div class="batch-kpi-val" id="bkValid">0</div></div>
+            <div class="batch-kpi warn"><div class="batch-kpi-label">Invalid</div><div class="batch-kpi-val" id="bkInvalid">0</div></div>
+            <div class="batch-kpi good"><div class="batch-kpi-label">Placed / Not Placed</div><div class="batch-kpi-val" id="bkSplit">0 / 0</div></div>
+          </div>
+
+          <div class="batch-summary" id="batchSummary" hidden></div>
+          <div class="batch-errors" id="batchErrors" hidden></div>
+          <div class="batch-table-wrap" id="batchTableWrap" hidden>
+            <table class="batch-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>IQ</th>
+                  <th>CGPA</th>
+                  <th>Comm</th>
+                  <th>Projects</th>
+                  <th>Intern</th>
+                  <th>Probability</th>
+                  <th>Prediction</th>
+                </tr>
+              </thead>
+              <tbody id="batchTableBody"></tbody>
+            </table>
           </div>
         </div>
       </section>
@@ -2199,7 +2498,7 @@
         <div class="card insight-card">
           <div>
             <div class="card-title">Placement Rate by Projects</div>
-            <div class="card-sub">Why 2+ completed projects is a major turning point</div>
+            <div class="card-sub">Observed placement rates by completed projects in the synthetic dataset (association, not causation)</div>
           </div>
           <div class="proj-bars" id="projBars"></div>
           <div class="proj-labels" id="projLabels"></div>
@@ -2290,20 +2589,28 @@
     };
 
     const PIPELINE_STEPS = [
-      { title: "Data Collection", desc: "Public 10,000-row student placement dataset across 100 colleges.", file: "data/raw/college_student_placement_dataset.csv", icon: `<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.66 3.58 3 8 3s8-1.34 8-3V5"/>` },
-      { title: "Data Cleaning", desc: "Clipped 249 CGPA values > 10.0, verified 0 nulls/dupes, retained 61 valid IQ outliers.", file: "src/data_cleaning.py", icon: `<polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>` },
+      { title: "Data Collection", desc: "Synthetic 10,000-row placement dataset across 100 simulated colleges.", file: "data/raw/college_student_placement_dataset.csv", icon: `<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.66 3.58 3 8 3s8-1.34 8-3V5"/>` },
+      { title: "Validation", desc: "Schema checks, missing-placeholder detection, range checks, and invalid category flags.", file: "src/data_cleaning.py", icon: `<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>` },
+      { title: "Data Cleaning", desc: "Nullable strings, safe median/mode imputation, duplicate drop, and 249 CGPA bounds fixes.", file: "src/data_cleaning.py", icon: `<polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>` },
+      { title: "EDA", desc: "Distributions, correlations, target imbalance, and non-linear threshold exploration.", file: "src/eda.py", icon: `<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>` },
       { title: "Feature Eng.", desc: "Dropped College_ID; built Academic_Momentum, Skill_Index, Practical_Exposure, CGPA_x_Comm.", file: "src/feature_engineering.py", icon: `<rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="3" x2="9" y2="21"/>` },
-      { title: "Training", desc: "LogReg, Decision Tree & Random Forest with balanced class weights and 80/20 split.", file: "src/train_and_evaluate.py", icon: `<circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>` },
-      { title: "Evaluation", desc: "5-fold stratified CV plus Accuracy, Precision, Recall, F1-Score, ROC-AUC & confusion matrices.", file: "outputs/metrics/model_comparison.json", icon: `<line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>` },
-      { title: "FastAPI", desc: "REST endpoints for /predict, /model-info, and /dashboard-data serving the saved model.", file: "api/app.py", icon: `<path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/>` },
-      { title: "Predictions", desc: "Live web UI displaying probabilities, prediction history, and diagnostic charts.", file: "web/index.html", icon: `<rect x="2" y="3" width="20" height="14" rx="2"/><polyline points="8 11 10.5 13.5 16 8"/>` },
+      { title: "Preprocessing", desc: "Leak-free ColumnTransformer with SimpleImputer and StandardScaler fitted inside folds.", file: "src/preprocessing.py", icon: `<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/>` },
+      { title: "Training", desc: "GridSearchCV tuning for LogReg, Decision Tree, and Random Forest on training split only.", file: "src/train_and_evaluate.py", icon: `<circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>` },
+      { title: "Cross-Val", desc: "5-fold StratifiedKFold CV selects the winner strictly without touching the test set.", file: "src/train_and_evaluate.py", icon: `<polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/>` },
+      { title: "Evaluation", desc: "Untouched test ROC/PR curves, Brier calibration check, confusion matrix, and IQ ablation.", file: "reports/model_evaluation_report.md", icon: `<line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>` },
+      { title: "Prediction", desc: "Calibrated multi-model FastAPI inference + SHAP explanations + CSV batch scoring.", file: "api/app.py", icon: `<rect x="2" y="3" width="20" height="14" rx="2"/><polyline points="8 11 10.5 13.5 16 8"/>` },
+      { title: "Monitoring", desc: "Educational data-drift demo using PSI and KS-test against training reference.", file: "src/monitoring.py", icon: `<polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>` },
     ];
 
     let modelsCache = {};
     let edaCache = null;
+    let fiCache = { mdi: {}, perm: {}, shap: {} };
+    let fiMode = "mdi";
     let activeModelName = "";
+    let activeModelId = "random_forest";
     let internshipValue = "Yes";
     let lastRawJson = "";
+    let lastBatchCsv = "";
 
     /* -------- ACCESSIBLE POPOVER TOOLTIP -------- */
     const popoverEl = document.getElementById("infoPopover");
@@ -2408,18 +2715,46 @@
 
     /* -------- MODEL SWITCHER & METRICS -------- */
     function selectModel(modelName) {
-      const m = modelsCache[modelName]?.test_metrics;
+      const entry = modelsCache[modelName];
+      const m = entry?.test_metrics;
       if (!m) return;
       activeModelName = modelName;
+      activeModelId = entry.model_id || "random_forest";
+      const cv = entry.cv_5fold || {};
+      const cal = entry.calibration || {};
       document.querySelectorAll(".model-tab").forEach((b) => b.classList.toggle("active", b.dataset.model === modelName));
-      document.getElementById("snapModelPill").textContent = modelName;
+      document.getElementById("snapModelPill").textContent = `${modelName} · v${entry.model_version || "2.0.0"}`;
+      const bBadge = document.getElementById("batchModelBadge");
+      if (bBadge) bBadge.textContent = `Model: ${modelName}`;
       document.getElementById("qAcc").textContent = `${(m.accuracy * 100).toFixed(2)}%`;
       document.getElementById("qAccFoot").textContent = `${modelName} · Test n = 2,000`;
       document.getElementById("qPrec").textContent = `${(m.precision * 100).toFixed(2)}%`;
       document.getElementById("qRec").textContent = `${(m.recall * 100).toFixed(2)}%`;
       document.getElementById("qF1").textContent = `${(m.f1_score * 100).toFixed(2)}%`;
       document.getElementById("qAucFoot").textContent = `ROC-AUC: ${m.roc_auc.toFixed(4)}`;
+      if (document.getElementById("chipCvF1")) {
+        document.getElementById("chipCvF1").textContent = `CV F1: ${cv.f1_mean != null ? cv.f1_mean.toFixed(4) : "--"} ± ${cv.f1_std != null ? cv.f1_std.toFixed(4) : "--"}`;
+        document.getElementById("chipPrAuc").textContent = `Test PR-AUC: ${m.pr_auc != null ? m.pr_auc.toFixed(4) : "--"}`;
+        document.getElementById("chipBrier").textContent = `Brier (Cal): ${m.brier_score != null ? m.brier_score.toFixed(5) : "--"}`;
+        document.getElementById("chipCal").textContent = `Calibration: ${cal.method || "--"}`;
+      }
       renderConfusionMatrix(modelName);
+      if (typeof runPrediction === "function" && Object.keys(modelsCache).length) {
+        runPrediction();
+      }
+    }
+
+    function setFiMode(mode) {
+      fiMode = mode;
+      document.querySelectorAll(".fi-tab").forEach((b) => b.classList.toggle("active", b.dataset.fi === mode));
+      const subMap = {
+        mdi: "Random Forest mean decrease in impurity (MDI — association, not causation)",
+        perm: "Permutation importance: mean F1 drop on test set when each feature is shuffled",
+        shap: "Global mean |SHAP value| across 300 sampled rows (model behavior, not causation)",
+      };
+      const subEl = document.getElementById("fiSubtitle");
+      if (subEl) subEl.textContent = subMap[mode] || "";
+      renderFeatureImportance(fiCache[mode] || {});
     }
 
     function renderFeatureImportance(fi) {
@@ -2496,6 +2831,7 @@
         Extra_Curricular_Score: parseInt(document.getElementById("Extra_Curricular_Score").value, 10),
         Projects_Completed: parseInt(document.getElementById("Projects_Completed").value, 10),
         Internship_Experience: internshipValue,
+        model: activeModelId,
       };
       document.getElementById("reqCode").innerHTML = highlightJson(payload, "// Request Body");
 
@@ -2519,9 +2855,10 @@
         badge.textContent = `${data.probability.toFixed(1)}% probability`;
         badge.className = `delta-badge ${isPlaced ? "" : "bad"}`;
 
+        document.getElementById("snapModelPill").textContent = `${data.model_used} · v${data.model_version} (${data.calibration_method})`;
         document.getElementById("snapSub").textContent = isPlaced
-          ? `This student profile strongly aligns with placed candidates according to ${data.model_used}.`
-          : `This profile falls below key placement thresholds according to ${data.model_used}. Consider boosting projects, CGPA, or communication skills.`;
+          ? `Model prediction from ${data.model_used} (${data.calibration_method}-calibrated on synthetic data — not a real-world guarantee).`
+          : `Model prediction from ${data.model_used} (${data.calibration_method}-calibrated on synthetic data).`;
 
         const prob = data.placement_probability_pct;
         const fill = document.getElementById("limitFill");
@@ -2627,8 +2964,8 @@
       const rawProj = parseInt(document.getElementById("Projects_Completed").value, 10) || 0;
       const rate = rates[String(activeProj)];
       noteEl.innerHTML = rawProj >= 2
-        ? `With <strong>${rawProj} projects</strong>, this student is in the strong cohort (~<strong>${rate.toFixed(1)}%</strong> dataset placement rate vs. ~2.1% with 1 project).`
-        : `With <strong>${rawProj} project${rawProj === 1 ? "" : "s"}</strong>, dataset placement rate is only <strong>${rate.toFixed(1)}%</strong>. Reaching <strong>2+ projects</strong> lifts it ~10×.`;
+        ? `Observed placement rate for <strong>${rawProj} projects</strong> in this synthetic dataset is <strong>${rate.toFixed(1)}%</strong> (vs. ~2.1% at 1 project; association, not causation).`
+        : `Observed placement rate for <strong>${rawProj} project${rawProj === 1 ? "" : "s"}</strong> in this synthetic dataset is <strong>${rate.toFixed(1)}%</strong> (association, not causation).`;
     }
 
     function renderConfusionMatrix(modelName) {
@@ -2690,6 +3027,137 @@
       navSections.forEach((sec) => spy.observe(sec));
     }
 
+    function downloadSampleCsv() {
+      const sample = [
+        "IQ,Prev_Sem_Result,CGPA,Academic_Performance,Internship_Experience,Extra_Curricular_Score,Communication_Skills,Projects_Completed",
+        "120,8.5,8.9,9,Yes,8,9,4",
+        "108,7.8,8.1,7,Yes,6,8,2",
+        "92,6.0,6.2,5,No,4,4,1",
+        "114,8.0,8.3,8,No,7,7,3",
+        "86,5.4,5.7,4,No,3,3,0",
+      ].join("\n");
+      const blob = new Blob([sample], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "placementiq_sample_students.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    (function initBatchDropzone() {
+      const zone = document.getElementById("batchDropzone");
+      const input = document.getElementById("batchFileInput");
+      const chip = document.getElementById("batchFileChip");
+      if (!zone || !input || !chip) return;
+      const showFile = (file) => {
+        if (!file) { chip.hidden = true; return; }
+        const kb = (file.size / 1024).toFixed(1);
+        chip.textContent = `Selected: ${file.name} (${kb} KB)`;
+        chip.hidden = false;
+      };
+      input.addEventListener("change", () => showFile(input.files?.[0]));
+      ["dragenter", "dragover"].forEach((ev) => zone.addEventListener(ev, (e) => {
+        e.preventDefault();
+        zone.classList.add("dragover");
+      }));
+      ["dragleave", "drop"].forEach((ev) => zone.addEventListener(ev, (e) => {
+        e.preventDefault();
+        zone.classList.remove("dragover");
+      }));
+      zone.addEventListener("drop", (e) => {
+        const files = e.dataTransfer?.files;
+        if (files?.length) {
+          input.files = files;
+          showFile(files[0]);
+        }
+      });
+    })();
+
+    async function runBatchPrediction() {
+      const input = document.getElementById("batchFileInput");
+      const summary = document.getElementById("batchSummary");
+      const kpis = document.getElementById("batchKpis");
+      const errBox = document.getElementById("batchErrors");
+      const tableWrap = document.getElementById("batchTableWrap");
+      const tableBody = document.getElementById("batchTableBody");
+      const dlBtn = document.getElementById("batchDownloadBtn");
+      const runBtn = document.getElementById("batchRunBtn");
+
+      if (!input.files?.length) {
+        summary.hidden = false;
+        summary.textContent = "Please drop or select a .csv file first (or click 'Download Sample CSV' to test quickly).";
+        return;
+      }
+
+      const fd = new FormData();
+      fd.append("file", input.files[0]);
+      fd.append("model", activeModelId);
+      runBtn.disabled = true;
+      runBtn.textContent = "Scoring...";
+      summary.hidden = false;
+      summary.textContent = "Validating and scoring CSV via FastAPI...";
+      kpis.hidden = true;
+      errBox.hidden = true;
+      tableWrap.hidden = true;
+      dlBtn.hidden = true;
+
+      try {
+        const res = await fetch("/predict/batch", { method: "POST", body: fd });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Batch prediction failed");
+
+        lastBatchCsv = data.csv_content || "";
+        dlBtn.hidden = !lastBatchCsv;
+
+        document.getElementById("bkTotal").textContent = data.total_submitted;
+        document.getElementById("bkValid").textContent = data.processed_count;
+        document.getElementById("bkInvalid").textContent = data.invalid_count;
+        document.getElementById("bkSplit").textContent = `${data.class_counts.Placed} / ${data.class_counts["Not Placed"]}`;
+        kpis.hidden = false;
+
+        summary.innerHTML = `Scored using <strong>${data.model_used} (v${data.model_version})</strong>${data.calibration_method ? ` · ${data.calibration_method}-calibrated` : ""}. Synthetic data notice: results are for educational demonstration only.`;
+
+        if (data.invalid_rows?.length) {
+          errBox.hidden = false;
+          errBox.innerHTML = `<strong>${data.invalid_count} invalid row(s) skipped:</strong> ` +
+            data.invalid_rows.slice(0, 6).map((r) => `Row ${r.row_number} (${r.errors.join("; ")})`).join(" · ");
+        }
+
+        const rows = (data.predictions || []).slice(0, 12);
+        if (rows.length) {
+          tableBody.innerHTML = rows.map((r, i) => `
+            <tr>
+              <td class="mono">${i + 1}</td>
+              <td class="mono">${r.IQ}</td>
+              <td class="mono">${Number(r.CGPA).toFixed(1)}</td>
+              <td class="mono">${r.Communication_Skills}</td>
+              <td class="mono">${r.Projects_Completed}</td>
+              <td>${r.Internship_Experience}</td>
+              <td class="mono">${Number(r.Placement_Probability_Pct).toFixed(2)}%</td>
+              <td><span class="batch-pill ${r.Prediction === "Placed" ? "placed" : "not-placed"}">${r.Prediction}</span></td>
+            </tr>`).join("");
+          tableWrap.hidden = false;
+        }
+      } catch (err) {
+        summary.textContent = `Error: ${err.message}`;
+      } finally {
+        runBtn.disabled = false;
+        runBtn.textContent = "Run Batch Prediction";
+      }
+    }
+
+    function downloadBatchCsv() {
+      if (!lastBatchCsv) return;
+      const blob = new Blob([lastBatchCsv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `placementiq_batch_${activeModelId}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
     /* -------- INITIAL LOAD -------- */
     async function loadDashboard() {
       renderPipeline(0);
@@ -2720,8 +3188,13 @@
           </span>`;
         }).join("");
 
+        fiCache = {
+          mdi: comp.random_forest_feature_importance || {},
+          perm: comp.random_forest_permutation_importance || {},
+          shap: data.shap_summary?.mean_abs_shap || {},
+        };
+        renderFeatureImportance(fiCache[fiMode] || {});
         selectModel(comp.best_model);
-        renderFeatureImportance(comp.random_forest_feature_importance || {});
         renderBenchmarks();
         renderProjectChart();
       } catch (err) {

@@ -1,0 +1,263 @@
+{
+  "model_version": "2.0.0",
+  "selection_criterion": "5-fold Stratified CV F1-score on training split only (tie-break: CV ROC-AUC)",
+  "best_model_id": "random_forest",
+  "best_model": "Random Forest",
+  "train_size": 8000,
+  "test_size": 2000,
+  "duplicate_feature_rows": 0,
+  "models": {
+    "Logistic Regression": {
+      "model_id": "logistic_regression",
+      "display_name": "Logistic Regression",
+      "model_version": "2.0.0",
+      "best_params": {
+        "C": 1.0
+      },
+      "calibration": {
+        "method": "sigmoid",
+        "cv_brier_scores": {
+          "uncalibrated": 0.10401,
+          "sigmoid": 0.068552,
+          "isotonic": 0.068598
+        },
+        "test_brier_raw": 0.09317,
+        "test_brier_calibrated": 0.068285
+      },
+      "cv_5fold": {
+        "accuracy_mean": 0.8488,
+        "precision_mean": 0.5268,
+        "recall_mean": 0.8802,
+        "f1_mean": 0.6589,
+        "f1_std": 0.0076,
+        "roc_auc_mean": 0.9405,
+        "pr_auc_mean": 0.7881
+      },
+      "test_metrics": {
+        "accuracy": 0.903,
+        "precision": 0.7828,
+        "recall": 0.5753,
+        "f1_score": 0.6632,
+        "roc_auc": 0.9455,
+        "pr_auc": 0.7787,
+        "brier_score": 0.068285
+      },
+      "confusion_matrix": [
+        [
+          1615,
+          53
+        ],
+        [
+          141,
+          191
+        ]
+      ],
+      "classification_report": {
+        "Not Placed": {
+          "precision": 0.9197038724373576,
+          "recall": 0.9682254196642686,
+          "f1-score": 0.9433411214953271,
+          "support": 1668.0
+        },
+        "Placed": {
+          "precision": 0.7827868852459017,
+          "recall": 0.5753012048192772,
+          "f1-score": 0.6631944444444444,
+          "support": 332.0
+        },
+        "accuracy": 0.903,
+        "macro avg": {
+          "precision": 0.8512453788416297,
+          "recall": 0.7717633122417729,
+          "f1-score": 0.8032677829698858,
+          "support": 2000.0
+        },
+        "weighted avg": {
+          "precision": 0.896975652563576,
+          "recall": 0.903,
+          "f1-score": 0.8968367731048806,
+          "support": 2000.0
+        }
+      }
+    },
+    "Decision Tree": {
+      "model_id": "decision_tree",
+      "display_name": "Decision Tree",
+      "model_version": "2.0.0",
+      "best_params": {
+        "max_depth": 6,
+        "min_samples_leaf": 5
+      },
+      "calibration": {
+        "method": "isotonic",
+        "cv_brier_scores": {
+          "uncalibrated": 0.001351,
+          "sigmoid": 0.001675,
+          "isotonic": 0.001292
+        },
+        "test_brier_raw": 0.0005,
+        "test_brier_calibrated": 0.000847
+      },
+      "cv_5fold": {
+        "accuracy_mean": 0.9979,
+        "precision_mean": 0.9911,
+        "recall_mean": 0.9962,
+        "f1_mean": 0.9936,
+        "f1_std": 0.0048,
+        "roc_auc_mean": 0.9984,
+        "pr_auc_mean": 0.9967
+      },
+      "test_metrics": {
+        "accuracy": 0.9995,
+        "precision": 1.0,
+        "recall": 0.997,
+        "f1_score": 0.9985,
+        "roc_auc": 0.9985,
+        "pr_auc": 0.9975,
+        "brier_score": 0.000847
+      },
+      "confusion_matrix": [
+        [
+          1668,
+          0
+        ],
+        [
+          1,
+          331
+        ]
+      ],
+      "classification_report": {
+        "Not Placed": {
+          "precision": 0.9994008388256441,
+          "recall": 1.0,
+          "f1-score": 0.9997003296373989,
+          "support": 1668.0
+        },
+        "Placed": {
+          "precision": 1.0,
+          "recall": 0.9969879518072289,
+          "f1-score": 0.9984917043740573,
+          "support": 332.0
+        },
+        "accuracy": 0.9995,
+        "macro avg": {
+          "precision": 0.9997004194128221,
+          "recall": 0.9984939759036144,
+          "f1-score": 0.9990960170057281,
+          "support": 2000.0
+        },
+        "weighted avg": {
+          "precision": 0.9995002995805873,
+          "recall": 0.9995,
+          "f1-score": 0.9994996978436841,
+          "support": 2000.0
+        }
+      }
+    },
+    "Random Forest": {
+      "model_id": "random_forest",
+      "display_name": "Random Forest",
+      "model_version": "2.0.0",
+      "best_params": {
+        "max_depth": 12,
+        "min_samples_leaf": 2
+      },
+      "calibration": {
+        "method": "isotonic",
+        "cv_brier_scores": {
+          "uncalibrated": 0.003123,
+          "sigmoid": 0.000884,
+          "isotonic": 0.000751
+        },
+        "test_brier_raw": 0.00325,
+        "test_brier_calibrated": 0.000789
+      },
+      "cv_5fold": {
+        "accuracy_mean": 0.9991,
+        "precision_mean": 1.0,
+        "recall_mean": 0.9947,
+        "f1_mean": 0.9974,
+        "f1_std": 0.0028,
+        "roc_auc_mean": 1.0,
+        "pr_auc_mean": 1.0
+      },
+      "test_metrics": {
+        "accuracy": 0.9985,
+        "precision": 0.994,
+        "recall": 0.997,
+        "f1_score": 0.9955,
+        "roc_auc": 1.0,
+        "pr_auc": 1.0,
+        "brier_score": 0.000789
+      },
+      "confusion_matrix": [
+        [
+          1666,
+          2
+        ],
+        [
+          1,
+          331
+        ]
+      ],
+      "classification_report": {
+        "Not Placed": {
+          "precision": 0.9994001199760048,
+          "recall": 0.9988009592326139,
+          "f1-score": 0.9991004497751125,
+          "support": 1668.0
+        },
+        "Placed": {
+          "precision": 0.993993993993994,
+          "recall": 0.9969879518072289,
+          "f1-score": 0.9954887218045113,
+          "support": 332.0
+        },
+        "accuracy": 0.9985,
+        "macro avg": {
+          "precision": 0.9966970569849993,
+          "recall": 0.9978944555199214,
+          "f1-score": 0.9972945857898119,
+          "support": 2000.0
+        },
+        "weighted avg": {
+          "precision": 0.998502703062991,
+          "recall": 0.9985,
+          "f1-score": 0.9985009029319927,
+          "support": 2000.0
+        }
+      }
+    }
+  },
+  "random_forest_feature_importance": {
+    "IQ": 0.3063,
+    "CGPA_x_Comm": 0.1673,
+    "Communication_Skills": 0.1435,
+    "CGPA": 0.1007,
+    "Projects_Completed": 0.0986,
+    "Avg_Academic_Score": 0.0678,
+    "Prev_Sem_Result": 0.0486,
+    "Practical_Exposure": 0.0332,
+    "Skill_Index": 0.0166,
+    "Academic_Momentum": 0.0074,
+    "Extra_Curricular_Score": 0.0043,
+    "Academic_Performance": 0.0032,
+    "Internship_Binary": 0.0025
+  },
+  "random_forest_permutation_importance": {
+    "IQ": 0.3568,
+    "CGPA": 0.3496,
+    "Communication_Skills": 0.3481,
+    "Projects_Completed": 0.2374,
+    "CGPA_x_Comm": 0.0975,
+    "Internship_Binary": 0.0008,
+    "Practical_Exposure": 0.0002,
+    "Avg_Academic_Score": 0.0,
+    "Academic_Momentum": 0.0,
+    "Academic_Performance": 0.0,
+    "Extra_Curricular_Score": -0.0009,
+    "Skill_Index": -0.0017,
+    "Prev_Sem_Result": -0.0021
+  },
+  "iq_ablation_summary": "Removing IQ drops Random Forest 5-fold CV F1 from 0.9970 to 0.6364 (delta = -0.3606). In this synthetic dataset, IQ is part of the data-generation threshold rules, so retaining it is necessary to study the dataset accurately. However, IQ should NOT be assumed to measure real-world employability in institutional deployments."
+}

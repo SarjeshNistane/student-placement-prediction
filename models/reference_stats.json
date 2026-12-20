@@ -1,0 +1,74 @@
+{
+  "row_count": 8000,
+  "numeric": {
+    "IQ": {
+      "mean": 99.5329,
+      "std": 15.1425,
+      "min": 41.0,
+      "q25": 89.0,
+      "median": 99.0,
+      "q75": 110.0,
+      "max": 158.0
+    },
+    "Prev_Sem_Result": {
+      "mean": 7.5524,
+      "std": 1.448,
+      "min": 5.0,
+      "q25": 6.3,
+      "median": 7.58,
+      "q75": 8.8025,
+      "max": 10.0
+    },
+    "CGPA": {
+      "mean": 7.5455,
+      "std": 1.4655,
+      "min": 4.54,
+      "q25": 6.31,
+      "median": 7.58,
+      "q75": 8.79,
+      "max": 10.0
+    },
+    "Academic_Performance": {
+      "mean": 5.5559,
+      "std": 2.8665,
+      "min": 1.0,
+      "q25": 3.0,
+      "median": 6.0,
+      "q75": 8.0,
+      "max": 10.0
+    },
+    "Extra_Curricular_Score": {
+      "mean": 4.9509,
+      "std": 3.1528,
+      "min": 0.0,
+      "q25": 2.0,
+      "median": 5.0,
+      "q75": 8.0,
+      "max": 10.0
+    },
+    "Communication_Skills": {
+      "mean": 5.5672,
+      "std": 2.908,
+      "min": 1.0,
+      "q25": 3.0,
+      "median": 6.0,
+      "q75": 8.0,
+      "max": 10.0
+    },
+    "Projects_Completed": {
+      "mean": 2.5055,
+      "std": 1.7165,
+      "min": 0.0,
+      "q25": 1.0,
+      "median": 3.0,
+      "q75": 4.0,
+      "max": 5.0
+    }
+  },
+  "categorical": {
+    "Internship_Experience": {
+      "No": 0.605,
+      "Yes": 0.395
+    }
+  }
+}
