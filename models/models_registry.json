@@ -1,5 +1,7 @@
 {
   "model_version": "2.0.0",
+  "dataset_type": "synthetic",
+  "calibration_status": "calibrated",
   "best_model_id": "random_forest",
   "feature_columns": [
     "IQ",
@@ -16,13 +18,31 @@
     "Practical_Exposure",
     "CGPA_x_Comm"
   ],
+  "metrics_note": "nested_cv reports unbiased 5x3 nested cross-validation (preprocessing and tuning strictly inside outer folds); cv_5fold reports tuned 5-fold CV metrics on the selected hyperparameters (uncalibrated class_weight='balanced' pipeline); test_metrics reports final untouched held-out test set evaluation after calibration.",
+  "synthetic_data_notice": "Trained and calibrated on synthetic student placement data (college_student_placement_dataset.csv) for educational/experimental purposes only. Metrics and probabilities are not validated for real-world placement outcomes.",
   "models": {
     "logistic_regression": {
       "model_id": "logistic_regression",
       "display_name": "Logistic Regression",
       "artifact": "logistic_regression.joblib",
+      "dataset_type": "synthetic",
+      "calibration_status": "calibrated",
       "calibration_method": "sigmoid",
       "model_version": "2.0.0",
+      "nested_cv": {
+        "accuracy_mean": 0.8485,
+        "accuracy_std": 0.0062,
+        "precision_mean": 0.5264,
+        "precision_std": 0.0126,
+        "recall_mean": 0.8802,
+        "recall_std": 0.0199,
+        "f1_mean": 0.6585,
+        "f1_std": 0.0076,
+        "roc_auc_mean": 0.9406,
+        "roc_auc_std": 0.0042,
+        "pr_auc_mean": 0.7881,
+        "pr_auc_std": 0.0106
+      },
       "cv_5fold": {
         "accuracy_mean": 0.8488,
         "precision_mean": 0.5268,
@@ -46,8 +66,24 @@
       "model_id": "decision_tree",
       "display_name": "Decision Tree",
       "artifact": "decision_tree.joblib",
+      "dataset_type": "synthetic",
+      "calibration_status": "calibrated",
       "calibration_method": "isotonic",
       "model_version": "2.0.0",
+      "nested_cv": {
+        "accuracy_mean": 0.998,
+        "accuracy_std": 0.0015,
+        "precision_mean": 0.9918,
+        "precision_std": 0.0072,
+        "recall_mean": 0.9962,
+        "recall_std": 0.0048,
+        "f1_mean": 0.994,
+        "f1_std": 0.0043,
+        "roc_auc_mean": 0.9985,
+        "roc_auc_std": 0.0019,
+        "pr_auc_mean": 0.9975,
+        "pr_auc_std": 0.0031
+      },
       "cv_5fold": {
         "accuracy_mean": 0.9979,
         "precision_mean": 0.9911,
@@ -71,8 +107,24 @@
       "model_id": "random_forest",
       "display_name": "Random Forest",
       "artifact": "random_forest.joblib",
+      "dataset_type": "synthetic",
+      "calibration_status": "calibrated",
       "calibration_method": "isotonic",
       "model_version": "2.0.0",
+      "nested_cv": {
+        "accuracy_mean": 0.9991,
+        "accuracy_std": 0.0009,
+        "precision_mean": 0.9993,
+        "precision_std": 0.0015,
+        "recall_mean": 0.9955,
+        "recall_std": 0.006,
+        "f1_mean": 0.9973,
+        "f1_std": 0.0028,
+        "roc_auc_mean": 1.0,
+        "roc_auc_std": 0.0,
+        "pr_auc_mean": 1.0,
+        "pr_auc_std": 0.0
+      },
       "cv_5fold": {
         "accuracy_mean": 0.9991,
         "precision_mean": 1.0,

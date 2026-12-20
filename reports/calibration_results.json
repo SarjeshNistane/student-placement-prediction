@@ -1,0 +1,52 @@
+{
+  "model_version": "2.0.0",
+  "dataset_type": "synthetic",
+  "calibration_status": "calibrated",
+  "cv_folds": 5,
+  "selection_criterion": "Lowest 5-fold Stratified CV Brier score on training split only (comparing uncalibrated, sigmoid, and isotonic)",
+  "synthetic_data_notice": "Trained and calibrated on synthetic student placement data (college_student_placement_dataset.csv) for educational/experimental purposes only. Metrics and probabilities are not validated for real-world placement outcomes.",
+  "models": {
+    "logistic_regression": {
+      "model_id": "logistic_regression",
+      "display_name": "Logistic Regression",
+      "calibration_status": "calibrated",
+      "selected_method": "sigmoid",
+      "cv_brier_scores": {
+        "uncalibrated": 0.10401,
+        "sigmoid": 0.068552,
+        "isotonic": 0.068598
+      },
+      "test_brier_raw": 0.09317,
+      "test_brier_calibrated": 0.068285,
+      "test_brier_delta": -0.024885
+    },
+    "decision_tree": {
+      "model_id": "decision_tree",
+      "display_name": "Decision Tree",
+      "calibration_status": "calibrated",
+      "selected_method": "isotonic",
+      "cv_brier_scores": {
+        "uncalibrated": 0.001351,
+        "sigmoid": 0.001675,
+        "isotonic": 0.001292
+      },
+      "test_brier_raw": 0.0005,
+      "test_brier_calibrated": 0.000847,
+      "test_brier_delta": 0.000347
+    },
+    "random_forest": {
+      "model_id": "random_forest",
+      "display_name": "Random Forest",
+      "calibration_status": "calibrated",
+      "selected_method": "isotonic",
+      "cv_brier_scores": {
+        "uncalibrated": 0.003123,
+        "sigmoid": 0.000884,
+        "isotonic": 0.000751
+      },
+      "test_brier_raw": 0.00325,
+      "test_brier_calibrated": 0.000789,
+      "test_brier_delta": -0.002461
+    }
+  }
+}

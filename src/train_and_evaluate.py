@@ -70,6 +70,14 @@ from src.config import (
     TEST_SIZE,
     ensure_directories,
 )
+
+NESTED_CV_OUTER_FOLDS = 5
+NESTED_CV_INNER_FOLDS = 3
+SYNTHETIC_DATA_NOTICE = (
+    "Trained and calibrated on synthetic student placement data "
+    "(college_student_placement_dataset.csv) for educational/experimental purposes only. "
+    "Metrics and probabilities are not validated for real-world placement outcomes."
+)
 from src.feature_engineering import (
     ENGINEERED_FEATURE_COLS,
     ENGINEERED_FEATURE_COLS_NO_IQ,
@@ -101,6 +109,9 @@ def _build_base_specs(feature_cols: list[str]) -> dict[str, dict[str, Any]]:
             "param_grid": {
                 "clf__C": [0.1, 0.5, 1.0, 5.0],
             },
+            "nested_param_grid": {
+                "clf__C": [0.1, 1.0, 5.0],
+            },
         },
         "decision_tree": {
             "display_name": "Decision Tree",
@@ -119,6 +130,10 @@ def _build_base_specs(feature_cols: list[str]) -> dict[str, dict[str, Any]]:
             "param_grid": {
                 "clf__max_depth": [4, 6, 8, 10],
                 "clf__min_samples_leaf": [5, 10, 20],
+            },
+            "nested_param_grid": {
+                "clf__max_depth": [4, 6, 8, 10],
+                "clf__min_samples_leaf": [5, 10],
             },
         },
         "random_forest": {
@@ -141,8 +156,103 @@ def _build_base_specs(feature_cols: list[str]) -> dict[str, dict[str, Any]]:
                 "clf__max_depth": [8, 12, None],
                 "clf__min_samples_leaf": [2, 4, 8],
             },
+            "nested_param_grid": {
+                "clf__max_depth": [8, 12, None],
+                "clf__min_samples_leaf": [2, 4],
+            },
         },
     }
+
+
+def _run_nested_cv(
+    specs: dict[str, dict[str, Any]],
+    X_train: pd.DataFrame,
+    y_train: pd.Series,
+    outer_cv: StratifiedKFold,
+    inner_folds: int = NESTED_CV_INNER_FOLDS,
+) -> dict[str, Any]:
+    """Run honest nested cross-validation strictly on the training split.
+
+    For each outer fold:
+      - Hyperparameter tuning (inner StratifiedKFold GridSearchCV) runs ONLY on
+        the outer training indices.
+      - Preprocessing (imputation + optional scaling) is inside the sklearn
+        Pipeline, so zero outer-fold leakage occurs.
+      - The outer validation fold is evaluated once using the inner winner.
+    The held-out test set is completely untouched.
+    """
+    inner_cv = StratifiedKFold(n_splits=inner_folds, shuffle=True, random_state=RANDOM_STATE)
+    nested_models: dict[str, Any] = {}
+
+    for model_id, spec in specs.items():
+        compact_grid = spec["nested_param_grid"]
+        fold_records: list[dict[str, Any]] = []
+
+        for fold_idx, (tr_idx, va_idx) in enumerate(outer_cv.split(X_train, y_train), start=1):
+            X_tr_fold, X_va_fold = X_train.iloc[tr_idx], X_train.iloc[va_idx]
+            y_tr_fold, y_va_fold = y_train.iloc[tr_idx], y_train.iloc[va_idx]
+
+            inner_grid = GridSearchCV(
+                estimator=clone(spec["pipeline"]),
+                param_grid=compact_grid,
+                scoring="f1",
+                cv=inner_cv,
+                n_jobs=-1,
+                refit=True,
+            )
+            inner_grid.fit(X_tr_fold, y_tr_fold)
+            best_est = inner_grid.best_estimator_
+
+            y_pred = best_est.predict(X_va_fold)
+            y_proba = best_est.predict_proba(X_va_fold)[:, 1]
+
+            fold_records.append(
+                {
+                    "fold": fold_idx,
+                    "best_params": {k.replace("clf__", ""): v for k, v in inner_grid.best_params_.items()},
+                    "accuracy": round(float(accuracy_score(y_va_fold, y_pred)), 4),
+                    "precision": round(float(precision_score(y_va_fold, y_pred, zero_division=0)), 4),
+                    "recall": round(float(recall_score(y_va_fold, y_pred, zero_division=0)), 4),
+                    "f1": round(float(f1_score(y_va_fold, y_pred, zero_division=0)), 4),
+                    "roc_auc": round(float(roc_auc_score(y_va_fold, y_proba)), 4),
+                    "pr_auc": round(float(average_precision_score(y_va_fold, y_proba)), 4),
+                }
+            )
+
+        summary: dict[str, float] = {}
+        for metric in ("accuracy", "precision", "recall", "f1", "roc_auc", "pr_auc"):
+            vals = np.array([r[metric] for r in fold_records], dtype=float)
+            summary[f"{metric}_mean"] = round(float(vals.mean()), 4)
+            summary[f"{metric}_std"] = round(float(vals.std(ddof=0)), 4)
+
+        nested_models[model_id] = {
+            "model_id": model_id,
+            "display_name": spec["display_name"],
+            "param_grid": {k.replace("clf__", ""): v for k, v in compact_grid.items()},
+            "folds": fold_records,
+            "summary": summary,
+        }
+
+    nested_payload = {
+        "model_version": MODEL_VERSION,
+        "dataset_type": "synthetic",
+        "outer_folds": outer_cv.get_n_splits(),
+        "inner_folds": inner_folds,
+        "inner_scoring": "f1",
+        "train_size": int(len(X_train)),
+        "random_state": RANDOM_STATE,
+        "methodology": (
+            "5 outer StratifiedKFold folds x 3 inner StratifiedKFold GridSearchCV folds "
+            "run strictly on the training split. Preprocessing (SimpleImputer + optional "
+            "StandardScaler) is fitted inside each Pipeline fold so zero outer-fold leakage "
+            "occurs. The held-out test set is untouched."
+        ),
+        "synthetic_data_notice": SYNTHETIC_DATA_NOTICE,
+        "models": nested_models,
+    }
+    with (REPORTS_DIR / "nested_cv_results.json").open("w", encoding="utf-8") as f:
+        json.dump(nested_payload, f, indent=2)
+    return nested_payload
 
 
 def _select_and_fit_calibration(
@@ -331,11 +441,21 @@ def train_and_evaluate(df: pd.DataFrame) -> dict[str, Any]:
     cv = StratifiedKFold(n_splits=CV_FOLDS, shuffle=True, random_state=RANDOM_STATE)
     specs = _build_base_specs(ENGINEERED_FEATURE_COLS)
 
+    # Honest nested cross-validation (5 outer x 3 inner) strictly on training split.
+    nested_cv_results = _run_nested_cv(
+        specs,
+        X_train,
+        y_train,
+        outer_cv=StratifiedKFold(n_splits=NESTED_CV_OUTER_FOLDS, shuffle=True, random_state=RANDOM_STATE),
+        inner_folds=NESTED_CV_INNER_FOLDS,
+    )
+
     results: dict[str, Any] = {}
     results_by_id: dict[str, Any] = {}
     uncalibrated_models: dict[str, Pipeline] = {}
     calibrated_models: dict[str, CalibratedClassifierCV] = {}
     calibration_methods: dict[str, str] = {}
+    calibration_report_models: dict[str, Any] = {}
     confusion_matrices: dict[str, np.ndarray] = {}
     roc_data: dict[str, tuple[np.ndarray, np.ndarray, float]] = {}
     pr_data: dict[str, tuple[np.ndarray, np.ndarray, float]] = {}
@@ -392,17 +512,35 @@ def train_and_evaluate(df: pd.DataFrame) -> dict[str, Any]:
         frac_cal, mean_cal = calibration_curve(y_test, y_proba_cal, n_bins=10, strategy="uniform")
         cal_curves[display_name] = (mean_raw, frac_raw, mean_cal, frac_cal)
 
+        test_brier_raw = round(float(brier_score_loss(y_test, y_proba_raw)), 6)
+        test_brier_cal = round(float(brier_score_loss(y_test, y_proba_cal)), 6)
+
+        calibration_report_models[model_id] = {
+            "model_id": model_id,
+            "display_name": display_name,
+            "calibration_status": "calibrated",
+            "selected_method": cal_method,
+            "cv_brier_scores": cv_brier,
+            "test_brier_raw": test_brier_raw,
+            "test_brier_calibrated": test_brier_cal,
+            "test_brier_delta": round(test_brier_cal - test_brier_raw, 6),
+        }
+
         entry = {
             "model_id": model_id,
             "display_name": display_name,
             "model_version": MODEL_VERSION,
+            "dataset_type": "synthetic",
+            "calibration_status": "calibrated",
             "best_params": {k.replace("clf__", ""): v for k, v in grid.best_params_.items()},
             "calibration": {
+                "status": "calibrated",
                 "method": cal_method,
                 "cv_brier_scores": cv_brier,
-                "test_brier_raw": round(float(brier_score_loss(y_test, y_proba_raw)), 6),
-                "test_brier_calibrated": round(float(brier_score_loss(y_test, y_proba_cal)), 6),
+                "test_brier_raw": test_brier_raw,
+                "test_brier_calibrated": test_brier_cal,
             },
+            "nested_cv": nested_cv_results["models"][model_id]["summary"],
             "cv_5fold": {
                 "accuracy_mean": round(float(cv_acc.mean()), 4),
                 "precision_mean": round(float(cv_prec.mean()), 4),
@@ -419,7 +557,7 @@ def train_and_evaluate(df: pd.DataFrame) -> dict[str, Any]:
                 "f1_score": round(float(f1_score(y_test, y_pred, zero_division=0)), 4),
                 "roc_auc": round(roc_auc, 4),
                 "pr_auc": round(pr_auc, 4),
-                "brier_score": round(float(brier_score_loss(y_test, y_proba_cal)), 6),
+                "brier_score": test_brier_cal,
             },
             "confusion_matrix": cm.tolist(),
             "classification_report": classification_report(
@@ -469,38 +607,67 @@ def train_and_evaluate(df: pd.DataFrame) -> dict[str, Any]:
     # Export exact browser-compatible artifacts for Logistic Regression & Decision Tree.
     _export_browser_artifacts(uncalibrated_models, calibrated_models, calibration_methods, ENGINEERED_FEATURE_COLS)
 
+    # Save dedicated calibration evaluation report.
+    calibration_payload = {
+        "model_version": MODEL_VERSION,
+        "dataset_type": "synthetic",
+        "calibration_status": "calibrated",
+        "cv_folds": CV_FOLDS,
+        "selection_criterion": (
+            "Lowest 5-fold Stratified CV Brier score on training split only "
+            "(comparing uncalibrated, sigmoid, and isotonic)"
+        ),
+        "synthetic_data_notice": SYNTHETIC_DATA_NOTICE,
+        "models": calibration_report_models,
+    }
+    with (REPORTS_DIR / "calibration_results.json").open("w", encoding="utf-8") as f:
+        json.dump(calibration_payload, f, indent=2)
+
     # Save metadata & registry.
     metadata = {
         "model_version": MODEL_VERSION,
+        "dataset_type": "synthetic",
+        "calibration_status": "calibrated",
         "best_model_id": best_model_id,
         "best_model_name": best_model_name,
         "selection_criterion": "5-fold Stratified CV F1-score on training split only (tie-break: CV ROC-AUC)",
         "calibration_method": calibration_methods[best_model_id],
         "feature_columns": ENGINEERED_FEATURE_COLS,
         "duplicate_feature_rows": duplicate_features,
+        "nested_cv": results_by_id[best_model_id]["nested_cv"],
         "cv_5fold": results_by_id[best_model_id]["cv_5fold"],
         "test_metrics": results_by_id[best_model_id]["test_metrics"],
+        "metrics_note": (
+            "nested_cv reports unbiased 5x3 nested cross-validation (preprocessing and tuning strictly inside outer folds); "
+            "cv_5fold reports tuned 5-fold CV metrics on the selected hyperparameters (uncalibrated class_weight='balanced' pipeline); "
+            "test_metrics reports final untouched held-out test set evaluation after calibration."
+        ),
         "train_size": int(len(X_train)),
         "test_size": int(len(X_test)),
         "random_state": RANDOM_STATE,
-        "synthetic_data_notice": (
-            "Trained on synthetic student placement data for educational/experimental purposes only."
-        ),
+        "synthetic_data_notice": SYNTHETIC_DATA_NOTICE,
     }
     with MODEL_METADATA_PATH.open("w", encoding="utf-8") as f:
         json.dump(metadata, f, indent=2)
 
     registry_payload = {
         "model_version": MODEL_VERSION,
+        "dataset_type": "synthetic",
+        "calibration_status": "calibrated",
         "best_model_id": best_model_id,
         "feature_columns": ENGINEERED_FEATURE_COLS,
+        "metrics_note": metadata["metrics_note"],
+        "synthetic_data_notice": SYNTHETIC_DATA_NOTICE,
         "models": {
             mid: {
                 "model_id": mid,
                 "display_name": MODEL_REGISTRY[mid]["display_name"],
                 "artifact": MODEL_REGISTRY[mid]["artifact"],
+                "dataset_type": "synthetic",
+                "calibration_status": "calibrated",
                 "calibration_method": calibration_methods[mid],
                 "model_version": MODEL_VERSION,
+                "nested_cv": results_by_id[mid]["nested_cv"],
                 "cv_5fold": results_by_id[mid]["cv_5fold"],
                 "test_metrics": results_by_id[mid]["test_metrics"],
             }
@@ -512,12 +679,23 @@ def train_and_evaluate(df: pd.DataFrame) -> dict[str, Any]:
 
     comparison_payload = {
         "model_version": MODEL_VERSION,
+        "dataset_type": "synthetic",
+        "calibration_status": "calibrated",
         "selection_criterion": metadata["selection_criterion"],
         "best_model_id": best_model_id,
         "best_model": best_model_name,
         "train_size": int(len(X_train)),
         "test_size": int(len(X_test)),
         "duplicate_feature_rows": duplicate_features,
+        "metrics_note": metadata["metrics_note"],
+        "synthetic_data_notice": SYNTHETIC_DATA_NOTICE,
+        "nested_cv_protocol": {
+            "outer_folds": NESTED_CV_OUTER_FOLDS,
+            "inner_folds": NESTED_CV_INNER_FOLDS,
+            "inner_scoring": "f1",
+            "report_path": "reports/nested_cv_results.json",
+        },
+        "calibration_report_path": "reports/calibration_results.json",
         "models": results,
         "random_forest_feature_importance": impurity_importance.to_dict(),
         "random_forest_permutation_importance": perm_importance.to_dict(),
@@ -540,7 +718,13 @@ def train_and_evaluate(df: pd.DataFrame) -> dict[str, Any]:
             {
                 "model": name,
                 "model_id": info["model_id"],
+                "dataset_type": "synthetic",
+                "calibration_status": "calibrated",
                 "calibration": info["calibration"]["method"],
+                "nested_cv_f1_mean": info["nested_cv"]["f1_mean"],
+                "nested_cv_f1_std": info["nested_cv"]["f1_std"],
+                "nested_cv_roc_auc_mean": info["nested_cv"]["roc_auc_mean"],
+                "nested_cv_pr_auc_mean": info["nested_cv"]["pr_auc_mean"],
                 "cv_f1_mean": info["cv_5fold"]["f1_mean"],
                 "cv_f1_std": info["cv_5fold"]["f1_std"],
                 "cv_roc_auc_mean": info["cv_5fold"]["roc_auc_mean"],
@@ -689,16 +873,39 @@ def _write_markdown_report(payload: dict[str, Any], iq_ablation: dict[str, Any])
         "> (`college_student_placement_dataset.csv`). They do **not** represent real-world placement probabilities.",
         "",
         f"- **Model version:** `{payload['model_version']}`",
+        f"- **Dataset type:** `{payload['dataset_type']}`",
+        f"- **Calibration status:** `{payload['calibration_status']}`",
         f"- **Selection criterion:** {payload['selection_criterion']}",
         f"- **Selected best model (by CV F1):** **{payload['best_model']}** (`{payload['best_model_id']}`)",
         f"- **Train / Test split:** `{payload['train_size']}` / `{payload['test_size']}` (stratified, `random_state={RANDOM_STATE}`)",
         f"- **Duplicate engineered feature rows:** `{payload['duplicate_feature_rows']}`",
         "",
-        "## Cross-Validation & Held-Out Test Metrics",
+        "## Nested Cross-Validation (5 Outer × 3 Inner Folds, Training Split Only)",
         "",
-        "| Model | Calibration | Best Params | CV F1 (Mean ± Std) | CV ROC-AUC | Test Acc | Test Prec | Test Rec | Test F1 | Test ROC-AUC | Test PR-AUC | Test Brier (Cal) |",
-        "|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
+        "Preprocessing and hyperparameter tuning run strictly inside each outer training fold (zero outer-fold leakage). Full fold-wise metrics are saved in `reports/nested_cv_results.json`.",
+        "",
+        "| Model | Accuracy (Mean ± Std) | Precision (Mean ± Std) | Recall (Mean ± Std) | F1 (Mean ± Std) | ROC-AUC (Mean ± Std) | PR-AUC (Mean ± Std) |",
+        "|---|---:|---:|---:|---:|---:|---:|",
     ]
+    for name, info in payload["models"].items():
+        ncv = info["nested_cv"]
+        lines.append(
+            f"| {name} | {ncv['accuracy_mean']:.4f} ± {ncv['accuracy_std']:.4f} | "
+            f"{ncv['precision_mean']:.4f} ± {ncv['precision_std']:.4f} | "
+            f"{ncv['recall_mean']:.4f} ± {ncv['recall_std']:.4f} | "
+            f"{ncv['f1_mean']:.4f} ± {ncv['f1_std']:.4f} | "
+            f"{ncv['roc_auc_mean']:.4f} ± {ncv['roc_auc_std']:.4f} | "
+            f"{ncv['pr_auc_mean']:.4f} ± {ncv['pr_auc_std']:.4f} |"
+        )
+    lines.extend(
+        [
+            "",
+            "## Tuned 5-Fold CV & Held-Out Test Metrics",
+            "",
+            "| Model | Calibration | Best Params | Tuned CV F1 (Mean ± Std) | Tuned CV ROC-AUC | Test Acc | Test Prec | Test Rec | Test F1 | Test ROC-AUC | Test PR-AUC | Test Brier (Cal) |",
+            "|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
+        ]
+    )
     for name, info in payload["models"].items():
         cv_m = info["cv_5fold"]
         te_m = info["test_metrics"]
@@ -708,6 +915,24 @@ def _write_markdown_report(payload: dict[str, Any], iq_ablation: dict[str, Any])
             f"{cv_m['f1_mean']:.4f} ± {cv_m['f1_std']:.4f} | {cv_m['roc_auc_mean']:.4f} | "
             f"{te_m['accuracy']:.4f} | {te_m['precision']:.4f} | {te_m['recall']:.4f} | "
             f"{te_m['f1_score']:.4f} | {te_m['roc_auc']:.4f} | {te_m['pr_auc']:.4f} | {te_m['brier_score']:.6f} |"
+        )
+    lines.extend(
+        [
+            "",
+            "## Probability Calibration Summary",
+            "",
+            "Dedicated calibration data is saved in `reports/calibration_results.json`. Calibration method is chosen strictly by lowest 5-fold CV Brier score on the training split.",
+            "",
+            "| Model | Method | CV Brier (Raw) | CV Brier (Sigmoid) | CV Brier (Isotonic) | Test Brier (Raw) | Test Brier (Cal) |",
+            "|---|---|---:|---:|---:|---:|---:|",
+        ]
+    )
+    for name, info in payload["models"].items():
+        cal = info["calibration"]
+        cb = cal["cv_brier_scores"]
+        lines.append(
+            f"| {name} | {cal['method']} | {cb['uncalibrated']:.6f} | {cb['sigmoid']:.6f} | "
+            f"{cb['isotonic']:.6f} | {cal['test_brier_raw']:.6f} | {cal['test_brier_calibrated']:.6f} |"
         )
     lines.extend(
         [

@@ -1,0 +1,293 @@
+{
+  "model_version": "2.0.0",
+  "dataset_type": "synthetic",
+  "outer_folds": 5,
+  "inner_folds": 3,
+  "inner_scoring": "f1",
+  "train_size": 8000,
+  "random_state": 42,
+  "methodology": "5 outer StratifiedKFold folds x 3 inner StratifiedKFold GridSearchCV folds run strictly on the training split. Preprocessing (SimpleImputer + optional StandardScaler) is fitted inside each Pipeline fold so zero outer-fold leakage occurs. The held-out test set is untouched.",
+  "synthetic_data_notice": "Trained and calibrated on synthetic student placement data (college_student_placement_dataset.csv) for educational/experimental purposes only. Metrics and probabilities are not validated for real-world placement outcomes.",
+  "models": {
+    "logistic_regression": {
+      "model_id": "logistic_regression",
+      "display_name": "Logistic Regression",
+      "param_grid": {
+        "C": [
+          0.1,
+          1.0,
+          5.0
+        ]
+      },
+      "folds": [
+        {
+          "fold": 1,
+          "best_params": {
+            "C": 1.0
+          },
+          "accuracy": 0.8456,
+          "precision": 0.5205,
+          "recall": 0.8642,
+          "f1": 0.6496,
+          "roc_auc": 0.9351,
+          "pr_auc": 0.7782
+        },
+        {
+          "fold": 2,
+          "best_params": {
+            "C": 5.0
+          },
+          "accuracy": 0.8475,
+          "precision": 0.5233,
+          "recall": 0.8906,
+          "f1": 0.6592,
+          "roc_auc": 0.943,
+          "pr_auc": 0.7882
+        },
+        {
+          "fold": 3,
+          "best_params": {
+            "C": 5.0
+          },
+          "accuracy": 0.8394,
+          "precision": 0.5085,
+          "recall": 0.9019,
+          "f1": 0.6503,
+          "roc_auc": 0.9423,
+          "pr_auc": 0.7831
+        },
+        {
+          "fold": 4,
+          "best_params": {
+            "C": 1.0
+          },
+          "accuracy": 0.8575,
+          "precision": 0.5459,
+          "recall": 0.8496,
+          "f1": 0.6647,
+          "roc_auc": 0.9363,
+          "pr_auc": 0.7827
+        },
+        {
+          "fold": 5,
+          "best_params": {
+            "C": 1.0
+          },
+          "accuracy": 0.8525,
+          "precision": 0.5336,
+          "recall": 0.8947,
+          "f1": 0.6685,
+          "roc_auc": 0.9461,
+          "pr_auc": 0.8083
+        }
+      ],
+      "summary": {
+        "accuracy_mean": 0.8485,
+        "accuracy_std": 0.0062,
+        "precision_mean": 0.5264,
+        "precision_std": 0.0126,
+        "recall_mean": 0.8802,
+        "recall_std": 0.0199,
+        "f1_mean": 0.6585,
+        "f1_std": 0.0076,
+        "roc_auc_mean": 0.9406,
+        "roc_auc_std": 0.0042,
+        "pr_auc_mean": 0.7881,
+        "pr_auc_std": 0.0106
+      }
+    },
+    "decision_tree": {
+      "model_id": "decision_tree",
+      "display_name": "Decision Tree",
+      "param_grid": {
+        "max_depth": [
+          4,
+          6,
+          8,
+          10
+        ],
+        "min_samples_leaf": [
+          5,
+          10
+        ]
+      },
+      "folds": [
+        {
+          "fold": 1,
+          "best_params": {
+            "max_depth": 6,
+            "min_samples_leaf": 5
+          },
+          "accuracy": 0.9975,
+          "precision": 0.9962,
+          "recall": 0.9887,
+          "f1": 0.9924,
+          "roc_auc": 0.9962,
+          "pr_auc": 0.9937
+        },
+        {
+          "fold": 2,
+          "best_params": {
+            "max_depth": 6,
+            "min_samples_leaf": 5
+          },
+          "accuracy": 0.9994,
+          "precision": 0.9962,
+          "recall": 1.0,
+          "f1": 0.9981,
+          "roc_auc": 1.0,
+          "pr_auc": 1.0
+        },
+        {
+          "fold": 3,
+          "best_params": {
+            "max_depth": 6,
+            "min_samples_leaf": 5
+          },
+          "accuracy": 0.9969,
+          "precision": 0.9815,
+          "recall": 1.0,
+          "f1": 0.9907,
+          "roc_auc": 1.0,
+          "pr_auc": 1.0
+        },
+        {
+          "fold": 4,
+          "best_params": {
+            "max_depth": 6,
+            "min_samples_leaf": 5
+          },
+          "accuracy": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "roc_auc": 1.0,
+          "pr_auc": 1.0
+        },
+        {
+          "fold": 5,
+          "best_params": {
+            "max_depth": 6,
+            "min_samples_leaf": 10
+          },
+          "accuracy": 0.9962,
+          "precision": 0.9851,
+          "recall": 0.9925,
+          "f1": 0.9888,
+          "roc_auc": 0.9962,
+          "pr_auc": 0.9936
+        }
+      ],
+      "summary": {
+        "accuracy_mean": 0.998,
+        "accuracy_std": 0.0015,
+        "precision_mean": 0.9918,
+        "precision_std": 0.0072,
+        "recall_mean": 0.9962,
+        "recall_std": 0.0048,
+        "f1_mean": 0.994,
+        "f1_std": 0.0043,
+        "roc_auc_mean": 0.9985,
+        "roc_auc_std": 0.0019,
+        "pr_auc_mean": 0.9975,
+        "pr_auc_std": 0.0031
+      }
+    },
+    "random_forest": {
+      "model_id": "random_forest",
+      "display_name": "Random Forest",
+      "param_grid": {
+        "max_depth": [
+          8,
+          12,
+          null
+        ],
+        "min_samples_leaf": [
+          2,
+          4
+        ]
+      },
+      "folds": [
+        {
+          "fold": 1,
+          "best_params": {
+            "max_depth": 12,
+            "min_samples_leaf": 4
+          },
+          "accuracy": 0.9988,
+          "precision": 1.0,
+          "recall": 0.9925,
+          "f1": 0.9962,
+          "roc_auc": 1.0,
+          "pr_auc": 1.0
+        },
+        {
+          "fold": 2,
+          "best_params": {
+            "max_depth": 8,
+            "min_samples_leaf": 2
+          },
+          "accuracy": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "roc_auc": 1.0,
+          "pr_auc": 1.0
+        },
+        {
+          "fold": 3,
+          "best_params": {
+            "max_depth": null,
+            "min_samples_leaf": 4
+          },
+          "accuracy": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "roc_auc": 1.0,
+          "pr_auc": 1.0
+        },
+        {
+          "fold": 4,
+          "best_params": {
+            "max_depth": 8,
+            "min_samples_leaf": 4
+          },
+          "accuracy": 0.9994,
+          "precision": 0.9963,
+          "recall": 1.0,
+          "f1": 0.9981,
+          "roc_auc": 1.0,
+          "pr_auc": 1.0
+        },
+        {
+          "fold": 5,
+          "best_params": {
+            "max_depth": 12,
+            "min_samples_leaf": 4
+          },
+          "accuracy": 0.9975,
+          "precision": 1.0,
+          "recall": 0.985,
+          "f1": 0.9924,
+          "roc_auc": 1.0,
+          "pr_auc": 0.9999
+        }
+      ],
+      "summary": {
+        "accuracy_mean": 0.9991,
+        "accuracy_std": 0.0009,
+        "precision_mean": 0.9993,
+        "precision_std": 0.0015,
+        "recall_mean": 0.9955,
+        "recall_std": 0.006,
+        "f1_mean": 0.9973,
+        "f1_std": 0.0028,
+        "roc_auc_mean": 1.0,
+        "roc_auc_std": 0.0,
+        "pr_auc_mean": 1.0,
+        "pr_auc_std": 0.0
+      }
+    }
+  }
+}
