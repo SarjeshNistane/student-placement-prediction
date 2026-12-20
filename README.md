@@ -122,7 +122,7 @@ Open **http://127.0.0.1:8000** for the dashboard or **http://127.0.0.1:8000/docs
 ```json
 {
   "prediction": "Placed",
-  "confidence": 99.91,
+  "probability": 99.91,
   "placement_probability_pct": 99.91,
   "model_used": "Random Forest"
 }

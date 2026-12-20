@@ -41,7 +41,7 @@ class StudentProfile(BaseModel):
 
 class PredictionResponse(BaseModel):
     prediction: Literal["Placed", "Not Placed"]
-    confidence: float = Field(..., description="Predicted probability percentage (0-100) for the predicted class.")
+    probability: float = Field(..., description="Predicted probability percentage (0-100) for the predicted class.")
     placement_probability_pct: float
     model_used: str
 
@@ -117,11 +117,11 @@ def predict_placement(student: StudentProfile) -> PredictionResponse:
     proba_placed = float(model.predict_proba(features)[0, 1])
     is_placed = proba_placed >= 0.5
     prediction = "Placed" if is_placed else "Not Placed"
-    confidence = proba_placed if is_placed else (1.0 - proba_placed)
+    probability = proba_placed if is_placed else (1.0 - proba_placed)
 
     return PredictionResponse(
         prediction=prediction,
-        confidence=round(confidence * 100.0, 2),
+        probability=round(probability * 100.0, 2),
         placement_probability_pct=round(proba_placed * 100.0, 2),
         model_used=metadata.get("best_model_name", "Unknown"),
     )
