@@ -319,6 +319,12 @@
     .live-dot.ok {
       background: var(--success-bright);
     }
+    .live-dot.browser {
+      background: #d97706;
+    }
+    .live-dot.err {
+      background: var(--danger);
+    }
 
     /* LEFT FLOATING GLASS RAIL */
     .rail {
@@ -826,6 +832,60 @@
       background: linear-gradient(135deg, #0369a1 0%, #075985 100%);
       color: #ffffff;
       box-shadow: 0 3px 10px rgba(15, 23, 42, 0.18);
+    }
+
+    .toggle-opt:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      text-decoration: line-through;
+    }
+
+    .pred-model-row {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 12px 16px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.62);
+      border: 1px solid rgba(255, 255, 255, 0.75);
+    }
+
+    .synthetic-note {
+      font-size: 0.78rem;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .result-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .result-meta-chip {
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 0.73rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.76);
+      border: 1px solid rgba(15, 23, 42, 0.1);
+      color: var(--text-secondary);
+    }
+
+    .result-meta-chip.calibrated {
+      color: var(--success);
+      border-color: rgba(5, 150, 105, 0.28);
+      background: rgba(236, 253, 245, 0.85);
+    }
+
+    .result-meta-chip.uncalibrated {
+      color: #b45309;
+      border-color: rgba(217, 119, 6, 0.3);
+      background: rgba(255, 251, 235, 0.9);
     }
 
     .predict-submit {
@@ -1792,7 +1852,7 @@
 
     .batch-kpi {
       border-radius: 14px;
-      padding: 12px 14px;
+      padding: 14px 16px;
       background: rgba(255, 255, 255, 0.68);
       border: 1px solid rgba(15, 23, 42, 0.08);
     }
@@ -1804,6 +1864,7 @@
 
     .batch-table-wrap {
       margin-top: 14px;
+      padding: 10px 12px;
       overflow-x: auto;
       border-radius: 14px;
       border: 1px solid rgba(15, 23, 42, 0.08);
@@ -2082,8 +2143,8 @@
           </div>
         </div>
         <div class="hero-pills">
-          <span class="hero-stat-pill"><span class="dot"></span><span id="datasetSummary">10,000 records · 100 colleges</span></span>
-          <span class="hero-stat-pill"><span class="dot pulse" style="background:var(--teal);"></span>Live ML Inference</span>
+          <span class="hero-stat-pill"><span class="dot"></span><span id="datasetSummary">10,000 records · 100 colleges (synthetic)</span></span>
+          <span class="hero-stat-pill"><span class="dot pulse" style="background:#d97706;"></span>Synthetic Demo Data</span>
         </div>
       </div>
 
@@ -2095,7 +2156,7 @@
           <span class="band-badge">A</span>
           <div>
             <h2 class="band-title">Interactive Prediction Studio</h2>
-            <p class="band-sub">Move any slider or pick a sample profile to instantly see the predicted placement outcome.</p>
+            <p class="band-sub">Move any slider or pick a sample profile to run inference with the selected Prediction Model below. Experimental outputs on synthetic data.</p>
           </div>
         </div>
       </div>
@@ -2110,11 +2171,12 @@
             </div>
             <div class="preset-row">
               <span class="preset-label">Presets:</span>
-              <button type="button" class="preset-btn" onclick="applyPreset('strong')">High Performer</button>
-              <button type="button" class="preset-btn" onclick="applyPreset('borderline')">Borderline</button>
-              <button type="button" class="preset-btn" onclick="applyPreset('low')">At-Risk</button>
+              <button type="button" class="preset-btn" onclick="applyPreset('strong')">Example Profile A</button>
+              <button type="button" class="preset-btn" onclick="applyPreset('borderline')">Intermediate Profile</button>
+              <button type="button" class="preset-btn" onclick="applyPreset('low')">Developing Profile</button>
             </div>
           </div>
+          <div class="synthetic-note" style="margin-top:8px;">Example profiles are synthetic inputs used to demonstrate model behavior.</div>
 
           <form id="predictForm">
             <div class="form-grid">
@@ -2212,6 +2274,18 @@
                   <button type="button" class="toggle-opt" data-intern="No" onclick="setInternship('No')">No</button>
                 </div>
               </div>
+
+              <div class="pred-model-row">
+                <div class="intern-label-wrap">
+                  <strong>Prediction Model</strong>
+                  <span id="predModelHint">Static browser mode: LogReg and Tree run browser exports. RF requires FastAPI backend.</span>
+                </div>
+                <div class="toggle-group" id="predModelSelector" role="group" aria-label="Prediction Model">
+                  <button type="button" class="toggle-opt" data-pred-model="logistic_regression" onclick="setInferenceModel('logistic_regression')">LogReg</button>
+                  <button type="button" class="toggle-opt active" data-pred-model="decision_tree" onclick="setInferenceModel('decision_tree')">Tree</button>
+                  <button type="button" class="toggle-opt" data-pred-model="random_forest" disabled title="Requires FastAPI backend">RF (Requires FastAPI backend)</button>
+                </div>
+              </div>
             </div>
 
             <button type="submit" class="predict-submit" id="predictBtn">
@@ -2226,9 +2300,16 @@
           <div class="snap-head">
             <div>
               <div class="card-title">Live Prediction Result</div>
-              <div class="card-sub">Calculated by the active ML service</div>
+              <div class="card-sub" id="execModeSub">Execution mode: Static browser mode (Browser export)</div>
             </div>
-            <span class="snap-pill" id="snapModelPill">Random Forest</span>
+            <span class="snap-pill" id="snapModelPill">Decision Tree</span>
+          </div>
+
+          <div class="result-meta-row" id="resultMetaRow">
+            <span class="result-meta-chip" id="metaModelId">model_id: decision_tree</span>
+            <span class="result-meta-chip" id="metaVersion">v--</span>
+            <span class="result-meta-chip uncalibrated" id="metaCalStatus">calibration: uncalibrated</span>
+            <span class="result-meta-chip" id="metaExecMode">mode: Browser export</span>
           </div>
 
           <div class="verdict-banner" id="verdictBanner">
@@ -2241,10 +2322,10 @@
 
           <div class="prob-box">
             <div class="prob-head">
-              <span class="prob-label">Placement Probability</span>
+              <span class="prob-label" id="probLabel">Model estimate</span>
               <span class="prob-num" id="limitProb">--</span>
             </div>
-            <div class="limit-track" role="progressbar" aria-label="Placement Probability" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="probBar">
+            <div class="limit-track" role="progressbar" aria-label="Placement model output" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="probBar">
               <div class="limit-fill" id="limitFill"></div>
               <div class="limit-threshold" title="50% decision threshold"></div>
             </div>
@@ -2253,6 +2334,7 @@
               <span>50% threshold</span>
               <span>100% (Placed)</span>
             </div>
+            <div class="synthetic-note" id="probNote" style="margin-top:8px;">This value is the model's estimated output and has not undergone probability calibration.</div>
           </div>
 
           <div>
@@ -2296,11 +2378,11 @@
         <div class="band-title-wrap">
           <span class="band-badge sec-b">B</span>
           <div>
-            <h2 class="band-title">Model Performance &amp; Feature Importance</h2>
-            <p class="band-sub">Compare how each machine learning algorithm performed on 2,000 unseen test students. Hover any <strong>i</strong> icon for a plain-English explanation.</p>
+            <h2 class="band-title">Model Performance &amp; Comparison</h2>
+            <p class="band-sub">Comparison only — switching models here updates evaluation metrics and the confusion matrix without changing the Prediction Model in Section A. Synthetic test split (n = 2,000).</p>
           </div>
         </div>
-        <div class="model-switcher" id="modelSwitcher" role="tablist" aria-label="Select classification model"></div>
+        <div class="model-switcher" id="modelSwitcher" role="tablist" aria-label="Compare model performance"></div>
       </div>
 
       <section class="band-b">
@@ -2361,7 +2443,8 @@
         <!-- Feature Importance Horizontal Bar Chart -->
         <div class="card">
           <div class="card-sub">
-            Compare how each tuned, calibrated model performed across 5-fold CV and 2,000 unseen test students.
+            Compare how each tuned, calibrated model performed across 5-fold CV and 2,000 unseen synthetic test students.
+            <div id="modelComparisonSummary" class="synthetic-note" style="margin-top:6px;">Loading model comparison summary...</div>
             <div class="extra-metrics-row">
               <span class="metric-chip" id="chipCvF1">CV F1: --</span>
               <span class="metric-chip" id="chipPrAuc">Test PR-AUC: --</span>
@@ -2400,7 +2483,7 @@
             <div class="inspector-title-group">
               <div class="card-title">FastAPI Live Inspector</div>
               <span class="method-pill">POST /predict</span>
-              <span class="card-sub" style="margin-top:0;">API not connected — displaying request demonstration (browser-side inference)</span>
+              <span class="card-sub" style="margin-top:0;">Local browser demonstration — no FastAPI HTTP request sent</span>
             </div>
             <div class="inspector-actions">
               <button type="button" class="btn-ghost-pill" style="padding: 9px 14px; font-size: 0.85rem;" id="copyBtn" onclick="copyJson()">Copy JSON</button>
@@ -2484,7 +2567,7 @@
         <div class="card insight-card">
           <div>
             <div class="card-title">How This Student Compares</div>
-            <div class="card-sub">Live position against all 10,000 students in the dataset</div>
+            <div class="card-sub">Live position against all 10,000 synthetic student records in the dataset</div>
           </div>
           <div class="bm-list" id="benchmarkList"></div>
           <div class="bm-legend">
@@ -2498,7 +2581,7 @@
         <div class="card insight-card">
           <div>
             <div class="card-title">Placement Rate by Projects</div>
-            <div class="card-sub">Observed placement rates by completed projects in the synthetic dataset (association, not causation)</div>
+            <div class="card-sub">Observed placement rates across project-count groups in the synthetic dataset (association, not causation)</div>
           </div>
           <div class="proj-bars" id="projBars"></div>
           <div class="proj-labels" id="projLabels"></div>
@@ -2552,10 +2635,10 @@
         <aside class="impact-card">
           <div style="font-size:0.8rem;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#5eead4;">Impact &amp; Caveat</div>
           <p style="font-size:0.98rem;line-height:1.58;color:#f8fafc;">
-            Helps educators and placement cells identify at-risk students early and take data-driven interventions to improve placement outcomes.
+            Demonstrates how machine-learning algorithms analyze synthetic student profiles and generate experimental classification outputs.
           </p>
           <p style="font-size:0.84rem;color:#cbd5e1;padding-top:10px;border-top:1px solid rgba(255,255,255,0.16);line-height:1.5;">
-            Note: Near-perfect Random Forest accuracy reflects crisp threshold rules in this public synthetic dataset. See <strong>reports/FINAL_REPORT.md</strong>.
+            Note: High test accuracy reflects crisp threshold rules in this public synthetic dataset and is not validated for real-world placement decisions. See <strong>reports/model_evaluation_report.md</strong>.
           </p>
         </aside>
       </section>
@@ -2577,15 +2660,21 @@
     };
 
     const MODEL_TIPS = {
-      "Logistic Regression": "LogReg (Logistic Regression): A fast, simple linear model that weighs each feature steadily. Good baseline, but misses sharp thresholds (like 2+ projects).",
-      "Decision Tree": "Tree (Decision Tree): Makes predictions using a flowchart of if-then rules. Easy to read and great at capturing clear cutoffs.",
-      "Random Forest": "RF (Random Forest): Combines hundreds of Decision Trees voting together. Most accurate and reliable model in this project.",
+      "Logistic Regression": "LogReg (Logistic Regression): A fast linear model that weighs each feature steadily. Useful baseline, though less flexible on sharp thresholds.",
+      "Decision Tree": "Tree (Decision Tree): Makes predictions using a flowchart of if-then rules. Easy to interpret and captures clear cutoffs.",
+      "Random Forest": "RF (Random Forest): Combines multiple Decision Trees voting together to capture non-linear feature interactions and thresholds.",
+    };
+
+    const MODEL_ID_LABELS = {
+      logistic_regression: "Logistic Regression",
+      decision_tree: "Decision Tree",
+      random_forest: "Random Forest",
     };
 
     const PRESETS = {
-      strong: { label: "High Performer", IQ: 118, CGPA: 8.8, Prev_Sem_Result: 8.4, Academic_Performance: 8, Communication_Skills: 9, Extra_Curricular_Score: 8, Projects_Completed: 4, Internship_Experience: "Yes" },
-      borderline: { label: "Borderline", IQ: 108, CGPA: 8.1, Prev_Sem_Result: 7.7, Academic_Performance: 7, Communication_Skills: 8, Extra_Curricular_Score: 6, Projects_Completed: 2, Internship_Experience: "Yes" },
-      low: { label: "At-Risk", IQ: 92, CGPA: 6.1, Prev_Sem_Result: 6.3, Academic_Performance: 5, Communication_Skills: 4, Extra_Curricular_Score: 3, Projects_Completed: 1, Internship_Experience: "No" },
+      strong: { label: "Example Profile A", IQ: 118, CGPA: 8.8, Prev_Sem_Result: 8.4, Academic_Performance: 8, Communication_Skills: 9, Extra_Curricular_Score: 8, Projects_Completed: 4, Internship_Experience: "Yes" },
+      borderline: { label: "Intermediate Profile", IQ: 108, CGPA: 8.1, Prev_Sem_Result: 7.7, Academic_Performance: 7, Communication_Skills: 8, Extra_Curricular_Score: 6, Projects_Completed: 2, Internship_Experience: "Yes" },
+      low: { label: "Developing Profile", IQ: 92, CGPA: 6.1, Prev_Sem_Result: 6.3, Academic_Performance: 5, Communication_Skills: 4, Extra_Curricular_Score: 3, Projects_Completed: 1, Internship_Experience: "No" },
     };
 
     const PIPELINE_STEPS = [
@@ -2638,10 +2727,12 @@
         model_id: "logistic_regression",
         model_used: "Logistic Regression (Browser Export)",
         model_version: browserBundle.model_version,
+        calibration_status: "uncalibrated",
         calibration_method: "uncalibrated browser export",
+        execution_mode: "browser",
       };
     }
-    function predictWithTree(p, fallbackNote = "") {
+    function predictWithTree(p) {
       const feats = engineerFeaturesJS(p);
       const m = browserBundle.models.decision_tree;
       let node = m.tree;
@@ -2657,7 +2748,9 @@
         model_id: "decision_tree",
         model_used: "Decision Tree (Browser Export)",
         model_version: browserBundle.model_version,
-        calibration_method: fallbackNote || "uncalibrated browser export",
+        calibration_status: "uncalibrated",
+        calibration_method: "uncalibrated browser export",
+        execution_mode: "browser",
       };
     }
 
@@ -2665,8 +2758,8 @@
     let edaCache = null;
     let fiCache = { mdi: {}, perm: {}, shap: {} };
     let fiMode = "mdi";
-    let activeModelName = "";
-    let activeModelId = "random_forest";
+    let compareModelName = "";
+    let inferenceModelId = "decision_tree";
     let internshipValue = "Yes";
     let lastRawJson = "";
     let lastBatchCsv = "";
@@ -2755,7 +2848,52 @@
 
     function setInternship(val) {
       internshipValue = val;
-      document.querySelectorAll(".toggle-opt").forEach((b) => b.classList.toggle("active", b.dataset.intern === val));
+      document.querySelectorAll("[data-intern]").forEach((b) => b.classList.toggle("active", b.dataset.intern === val));
+    }
+
+    function setInferenceModel(modelId) {
+      if (modelId === "random_forest") {
+        document.getElementById("verdictBanner").className = "verdict-banner not-placed";
+        document.getElementById("snapVerdict").textContent = "BACKEND REQUIRED";
+        document.getElementById("snapSub").textContent = "Random Forest requires the live FastAPI backend. No browser fallback was applied.";
+        return;
+      }
+      if (!MODEL_ID_LABELS[modelId]) return;
+      inferenceModelId = modelId;
+      document.querySelectorAll("[data-pred-model]").forEach((b) => b.classList.toggle("active", b.dataset.predModel === modelId));
+      const label = MODEL_ID_LABELS[modelId];
+      document.getElementById("snapModelPill").textContent = label;
+      const bBadge = document.getElementById("batchModelBadge");
+      if (bBadge) bBadge.textContent = `Model: ${label}`;
+      if (browserBundle) runPrediction();
+    }
+
+    function setStatus(state, text) {
+      const dot = document.getElementById("statusDot");
+      const label = document.getElementById("statusText");
+      if (dot) {
+        dot.className = "live-dot" + (state === "ok" ? " ok" : state === "browser" ? " browser" : state === "err" ? " err" : "");
+      }
+      if (label) label.textContent = text;
+    }
+
+    function updateComparisonSummary() {
+      const el = document.getElementById("modelComparisonSummary");
+      if (!el) return;
+      const entries = Object.entries(modelsCache);
+      if (!entries.length) return;
+      let maxCv = -1;
+      let maxAcc = -1;
+      let maxF1 = -1;
+      entries.forEach(([, v]) => {
+        if (v.cv_5fold?.f1_mean != null && v.cv_5fold.f1_mean > maxCv) maxCv = v.cv_5fold.f1_mean;
+        if (v.test_metrics?.accuracy != null && v.test_metrics.accuracy > maxAcc) maxAcc = v.test_metrics.accuracy;
+        if (v.test_metrics?.f1_score != null && v.test_metrics.f1_score > maxF1) maxF1 = v.test_metrics.f1_score;
+      });
+      const cvWinners = entries.filter(([, v]) => v.cv_5fold?.f1_mean === maxCv).map(([k]) => k).join(" / ");
+      const accWinners = entries.filter(([, v]) => v.test_metrics?.accuracy === maxAcc).map(([k]) => k).join(" / ");
+      const f1Winners = entries.filter(([, v]) => v.test_metrics?.f1_score === maxF1).map(([k]) => k).join(" / ");
+      el.textContent = `Highest mean CV F1: ${cvWinners} (${maxCv >= 0 ? maxCv.toFixed(4) : "--"}) · Highest held-out test accuracy: ${accWinners} (${maxAcc >= 0 ? (maxAcc * 100).toFixed(2) + "%" : "--"}) · Highest held-out test F1: ${f1Winners} (${maxF1 >= 0 ? (maxF1 * 100).toFixed(2) + "%" : "--"}).`;
     }
 
     function applyPreset(key) {
@@ -2772,19 +2910,15 @@
       runPrediction();
     }
 
-    /* -------- MODEL SWITCHER & METRICS -------- */
+    /* -------- MODEL COMPARISON SWITCHER (SECTION B ONLY) -------- */
     function selectModel(modelName) {
       const entry = modelsCache[modelName];
       const m = entry?.test_metrics;
       if (!m) return;
-      activeModelName = modelName;
-      activeModelId = entry.model_id || "random_forest";
+      compareModelName = modelName;
       const cv = entry.cv_5fold || {};
       const cal = entry.calibration || {};
       document.querySelectorAll(".model-tab").forEach((b) => b.classList.toggle("active", b.dataset.model === modelName));
-      document.getElementById("snapModelPill").textContent = `${modelName} · v${entry.model_version || "2.0.0"}`;
-      const bBadge = document.getElementById("batchModelBadge");
-      if (bBadge) bBadge.textContent = `Model: ${modelName}`;
       document.getElementById("qAcc").textContent = `${(m.accuracy * 100).toFixed(2)}%`;
       document.getElementById("qAccFoot").textContent = `${modelName} · Test n = 2,000`;
       document.getElementById("qPrec").textContent = `${(m.precision * 100).toFixed(2)}%`;
@@ -2798,9 +2932,6 @@
         document.getElementById("chipCal").textContent = `Calibration: ${cal.method || "--"}`;
       }
       renderConfusionMatrix(modelName);
-      if (typeof runPrediction === "function" && Object.keys(modelsCache).length) {
-        runPrediction();
-      }
     }
 
     function setFiMode(mode) {
@@ -2873,6 +3004,53 @@
       } catch {}
     }
 
+    function renderPredictionResult(data, executionModeLabel) {
+      const isPlaced = data.prediction === "Placed";
+      const isCalibrated = data.calibration_status === "calibrated";
+      const banner = document.getElementById("verdictBanner");
+      banner.className = `verdict-banner ${isPlaced ? "placed" : "not-placed"}`;
+
+      document.getElementById("snapVerdict").textContent = isPlaced ? "✓ PLACED" : "✕ NOT PLACED";
+
+      const badge = document.getElementById("snapConf");
+      badge.textContent = `${Number(data.probability).toFixed(1)}% ${isCalibrated ? "probability" : "estimate"}`;
+      badge.className = `delta-badge ${isPlaced ? "" : "bad"}`;
+
+      const modelId = data.model_id || data.model || inferenceModelId;
+      const modelUsed = data.model_used || MODEL_ID_LABELS[modelId] || modelId;
+      const modelVersion = data.model_version || "--";
+      const calStatus = data.calibration_status || "uncalibrated";
+
+      document.getElementById("snapModelPill").textContent = `${modelUsed} · v${modelVersion}`;
+      document.getElementById("execModeSub").textContent = `Execution mode: ${executionModeLabel}`;
+
+      document.getElementById("metaModelId").textContent = `model_id: ${modelId}`;
+      document.getElementById("metaVersion").textContent = `v${modelVersion}`;
+      const calEl = document.getElementById("metaCalStatus");
+      calEl.textContent = `calibration: ${calStatus}`;
+      calEl.className = `result-meta-chip ${isCalibrated ? "calibrated" : "uncalibrated"}`;
+      document.getElementById("metaExecMode").textContent = `mode: ${executionModeLabel}`;
+
+      document.getElementById("probLabel").textContent = isCalibrated ? "Calibrated model probability" : "Model estimate";
+      document.getElementById("probNote").textContent = isCalibrated
+        ? "Calibrated using training data and cross-validation. Experimental estimate on synthetic data; not validated for real-world placement."
+        : "This value is the model's estimated output and has not undergone probability calibration.";
+
+      document.getElementById("snapSub").textContent = isCalibrated
+        ? `${modelUsed} (${data.calibration_method || "calibrated"}) output on synthetic data — not validated for real-world placement.`
+        : `${modelUsed} browser export output (uncalibrated) on synthetic data.`;
+
+      const prob = Number(data.placement_probability_pct);
+      const fill = document.getElementById("limitFill");
+      fill.style.width = `${prob}%`;
+      fill.className = `limit-fill ${isPlaced ? "" : "low"}`;
+      document.getElementById("probBar").setAttribute("aria-valuenow", String(Math.round(prob)));
+
+      const probNum = document.getElementById("limitProb");
+      probNum.textContent = `${prob.toFixed(2)}%`;
+      probNum.className = `prob-num ${isPlaced ? "placed" : "not-placed"}`;
+    }
+
     /* -------- RUN PREDICTION -------- */
     async function runPrediction() {
       const btn = document.getElementById("predictBtn");
@@ -2890,62 +3068,35 @@
         Extra_Curricular_Score: parseInt(document.getElementById("Extra_Curricular_Score").value, 10),
         Projects_Completed: parseInt(document.getElementById("Projects_Completed").value, 10),
         Internship_Experience: internshipValue,
-        model: activeModelId,
+        model: inferenceModelId,
       };
-      document.getElementById("reqCode").innerHTML = highlightJson(payload, "// Request Demo (API Not Connected)");
+      document.getElementById("reqCode").innerHTML = highlightJson(payload, "// Local Browser Demonstration (No HTTP Request Sent)");
 
       try {
+        if (!browserBundle) {
+          throw new Error("Static browser model bundle not loaded yet.");
+        }
         let data;
-        if (browserBundle) {
-          if (activeModelId === "logistic_regression") {
-            data = predictWithLogReg(payload);
-          } else if (activeModelId === "decision_tree") {
-            data = predictWithTree(payload);
-          } else {
-            data = predictWithTree(payload, "RF requires FastAPI backend — showing Decision Tree browser export");
-          }
+        if (inferenceModelId === "logistic_regression") {
+          data = predictWithLogReg(payload);
+        } else if (inferenceModelId === "decision_tree") {
+          data = predictWithTree(payload);
         } else {
-          const res = await fetch("/predict", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(payload),
-          });
-          data = await res.json();
-          if (!res.ok) throw new Error(data.detail || "Prediction failed");
+          throw new Error("Random Forest requires the live FastAPI backend. No browser fallback was applied.");
         }
 
-        const isPlaced = data.prediction === "Placed";
-        const banner = document.getElementById("verdictBanner");
-        banner.className = `verdict-banner ${isPlaced ? "placed" : "not-placed"}`;
+        setStatus("browser", "Static browser mode");
+        renderPredictionResult(data, "Browser export");
 
-        const verdict = document.getElementById("snapVerdict");
-        verdict.textContent = isPlaced ? "✓ PLACED" : "✕ NOT PLACED";
-
-        const badge = document.getElementById("snapConf");
-        badge.textContent = `${data.probability.toFixed(1)}% probability`;
-        badge.className = `delta-badge ${isPlaced ? "" : "bad"}`;
-
-        document.getElementById("snapModelPill").textContent = `${data.model_used} · v${data.model_version} (${data.calibration_method})`;
-        document.getElementById("snapSub").textContent = isPlaced
-          ? `Model prediction from ${data.model_used} (${data.calibration_method}-calibrated on synthetic data — not a real-world guarantee).`
-          : `Model prediction from ${data.model_used} (${data.calibration_method}-calibrated on synthetic data).`;
-
-        const prob = data.placement_probability_pct;
-        const fill = document.getElementById("limitFill");
-        fill.style.width = `${prob}%`;
-        fill.className = `limit-fill ${isPlaced ? "" : "low"}`;
-        document.getElementById("probBar").setAttribute("aria-valuenow", String(Math.round(prob)));
-
-        const probNum = document.getElementById("limitProb");
-        probNum.textContent = `${prob.toFixed(2)}%`;
-        probNum.className = `prob-num ${isPlaced ? "placed" : "not-placed"}`;
-
-        document.getElementById("resCode").innerHTML = highlightJson(data, "// Browser Inference Output (No Live API)");
-        lastRawJson = JSON.stringify({ request: payload, response: data }, null, 2);
+        document.getElementById("resCode").innerHTML = highlightJson(data, "// Browser Export Inference Output (No Live API)");
+        lastRawJson = JSON.stringify({ mode: "static_browser_demo", request: payload, response: data }, null, 2);
       } catch (err) {
         document.getElementById("verdictBanner").className = "verdict-banner not-placed";
-        document.getElementById("snapVerdict").textContent = "ERROR";
+        document.getElementById("snapVerdict").textContent = "UNAVAILABLE";
+        document.getElementById("snapConf").textContent = "--";
         document.getElementById("snapSub").textContent = err.message;
+        document.getElementById("resCode").innerHTML = `<span class="c-label">// Local Browser Execution Error</span>{\n  <span class="c-key">"error"</span>: <span class="c-str">"${err.message.replaceAll('"', '\\"')}"</span>\n}`;
+        lastRawJson = JSON.stringify({ mode: "static_browser_demo", request: payload, error: err.message }, null, 2);
       } finally {
         btn.disabled = false;
         qBtn.disabled = false;
@@ -3156,7 +3307,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `placementiq_batch_${activeModelId}.csv`;
+      a.download = `placementiq_batch_${inferenceModelId}.csv`;
       a.click();
       URL.revokeObjectURL(url);
     }
@@ -3173,8 +3324,7 @@
           fetch("./metrics/shap_summary.json").then((r) => r.json()).catch(() => ({})),
         ]);
         browserBundle = bundle;
-        document.getElementById("statusDot").classList.add("ok");
-        document.getElementById("statusText").textContent = "Browser Mode";
+        setStatus("browser", "Static browser mode");
 
         modelsCache = comp.models;
         edaCache = eda;
@@ -3194,11 +3344,14 @@
           shap: shapSum.mean_abs_shap || {},
         };
         renderFeatureImportance(fiCache[fiMode] || {});
+        updateComparisonSummary();
+        const bBadge = document.getElementById("batchModelBadge");
+        if (bBadge) bBadge.textContent = "Requires FastAPI backend";
         selectModel("Decision Tree");
         renderBenchmarks();
         renderProjectChart();
       } catch (err) {
-        document.getElementById("statusText").textContent = "Offline";
+        setStatus("err", "Backend request failed");
         console.error(err);
       }
     }
