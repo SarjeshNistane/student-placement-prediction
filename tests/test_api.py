@@ -25,8 +25,12 @@ def test_health_endpoint():
     assert res.status_code == 200
     body = res.json()
     assert body["status"] == "ok"
+    assert body["model_ready"] == "true"
     assert body["all_models_ready"] is True
     assert set(body["available_models"]) == {"logistic_regression", "decision_tree", "random_forest"}
+    assert isinstance(body["model_version"], str) and body["model_version"]
+    assert body["dataset_type"] == "synthetic"
+    assert body["supported_modes"] == ["fastapi"]
 
 
 def test_models_endpoint():
@@ -39,27 +43,67 @@ def test_models_endpoint():
 
 
 def test_predict_routes_to_each_requested_model():
+    expected_names = {
+        "logistic_regression": "Logistic Regression",
+        "decision_tree": "Decision Tree",
+        "random_forest": "Random Forest",
+    }
     for model_id in ("logistic_regression", "decision_tree", "random_forest"):
         payload = {**VALID_STUDENT, "model": model_id}
         res = client.post("/predict", json=payload)
         assert res.status_code == 200
         body = res.json()
-        assert body["model_id"] == model_id
         assert body["prediction"] in {"Placed", "Not Placed"}
         assert 0.0 <= body["probability"] <= 100.0
         assert 0.0 <= body["placement_probability_pct"] <= 100.0
+        assert body["model"] == model_id
+        assert body["model_id"] == model_id
+        assert body["model_used"] == expected_names[model_id]
+        assert isinstance(body["model_version"], str) and body["model_version"]
+        assert isinstance(body["calibration_method"], str) and body["calibration_method"]
+        assert body["calibration_status"] == "calibrated"
+        assert body["execution_mode"] == "fastapi"
+        assert body["dataset_type"] == "synthetic"
         assert "synthetic" in body["synthetic_data_notice"].lower()
 
 
 def test_predict_rejects_unknown_model_id():
     res = client.post("/predict", json={**VALID_STUDENT, "model": "xgboost_fake"})
     assert res.status_code == 400
-    assert "Unsupported model" in res.json()["detail"]
+    detail = res.json()["detail"]
+    assert "Unsupported model" in detail
+    assert "Traceback" not in res.text
+
+
+def test_predict_missing_artifact_returns_503(monkeypatch, tmp_path):
+    from api import app as app_module
+
+    monkeypatch.setattr(app_module, "MODELS_DIR", tmp_path)
+    res = client.post("/predict", json={**VALID_STUDENT, "model": "random_forest"})
+    assert res.status_code == 503
+    detail = res.json()["detail"]
+    assert "not available" in detail.lower()
+    assert "Traceback" not in res.text
 
 
 def test_predict_rejects_invalid_numeric_input():
     res = client.post("/predict", json={**VALID_STUDENT, "CGPA": 15.0})
     assert res.status_code == 422
+    assert "Traceback" not in res.text
+
+
+def test_explain_error_does_not_expose_traceback(monkeypatch):
+    from api import app as app_module
+
+    def _boom(*args, **kwargs):
+        raise RuntimeError("secret internal failure")
+
+    monkeypatch.setattr(app_module, "explain_single_prediction", _boom)
+    res = client.post("/explain", json={**VALID_STUDENT, "model": "random_forest"})
+    assert res.status_code == 500
+    assert res.json()["detail"] == "Could not compute feature contributions."
+    assert "secret internal failure" not in res.text
+    assert "Traceback" not in res.text
 
 
 def test_explain_endpoint_returns_contributions():

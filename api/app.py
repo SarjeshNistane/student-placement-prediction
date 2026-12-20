@@ -84,18 +84,18 @@ if REPORTS_DIR.exists():
 
 
 class StudentProfile(BaseModel):
-    IQ: int = Field(..., ge=40, le=160, example=115)
-    Prev_Sem_Result: float = Field(..., ge=0.0, le=10.0, example=8.2)
-    CGPA: float = Field(..., ge=0.0, le=10.0, example=8.6)
-    Academic_Performance: int = Field(..., ge=0, le=10, example=8)
-    Internship_Experience: Literal["Yes", "No"] = Field(..., example="Yes")
-    Extra_Curricular_Score: int = Field(..., ge=0, le=10, example=7)
-    Communication_Skills: int = Field(..., ge=0, le=10, example=8)
-    Projects_Completed: int = Field(..., ge=0, le=20, example=3)
+    IQ: int = Field(..., ge=40, le=160, json_schema_extra={"example": 115})
+    Prev_Sem_Result: float = Field(..., ge=0.0, le=10.0, json_schema_extra={"example": 8.2})
+    CGPA: float = Field(..., ge=0.0, le=10.0, json_schema_extra={"example": 8.6})
+    Academic_Performance: int = Field(..., ge=0, le=10, json_schema_extra={"example": 8})
+    Internship_Experience: Literal["Yes", "No"] = Field(..., json_schema_extra={"example": "Yes"})
+    Extra_Curricular_Score: int = Field(..., ge=0, le=10, json_schema_extra={"example": 7})
+    Communication_Skills: int = Field(..., ge=0, le=10, json_schema_extra={"example": 8})
+    Projects_Completed: int = Field(..., ge=0, le=20, json_schema_extra={"example": 3})
     model: str | None = Field(
         default=None,
         description="Optional model identifier: logistic_regression, decision_tree, or random_forest.",
-        example="random_forest",
+        json_schema_extra={"example": "random_forest"},
     )
 
 
@@ -103,10 +103,14 @@ class PredictionResponse(BaseModel):
     prediction: Literal["Placed", "Not Placed"]
     probability: float = Field(..., description="Calibrated probability percentage (0-100) for the predicted class.")
     placement_probability_pct: float = Field(..., description="Calibrated probability percentage (0-100) of Placed.")
+    model: str = Field(..., description="Alias of model_id.")
     model_id: str
     model_used: str
     model_version: str
     calibration_method: str
+    calibration_status: str
+    execution_mode: str
+    dataset_type: str
     synthetic_data_notice: str
 
 
@@ -218,6 +222,8 @@ def health_check() -> dict[str, Any]:
         "all_models_ready": all_ready,
         "available_models": [mid for mid, ok in available.items() if ok],
         "model_version": MODEL_VERSION,
+        "dataset_type": "synthetic",
+        "supported_modes": ["fastapi"],
     }
 
 
@@ -298,10 +304,14 @@ def predict_placement(student: StudentProfile) -> PredictionResponse:
         prediction=prediction,
         probability=round(class_proba * 100.0, 2),
         placement_probability_pct=round(proba_placed * 100.0, 2),
+        model=model_id,
         model_id=model_id,
         model_used=MODEL_REGISTRY[model_id]["display_name"],
         model_version=model_meta.get("model_version", MODEL_VERSION),
         calibration_method=model_meta.get("calibration_method", "unknown"),
+        calibration_status=model_meta.get("calibration_status", "calibrated"),
+        execution_mode="fastapi",
+        dataset_type=model_meta.get("dataset_type", "synthetic"),
         synthetic_data_notice=SYNTHETIC_NOTICE,
     )
 
