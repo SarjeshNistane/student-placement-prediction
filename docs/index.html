@@ -2691,6 +2691,11 @@
       { title: "Monitoring", desc: "Educational data-drift demo using PSI and KS-test against training reference.", file: "src/monitoring.py", icon: `<polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>` },
     ];
 
+    // Set to your deployed Render FastAPI URL (no trailing slash) to skip static demo mode on GitHub Pages.
+    // Example: const API_BASE_URL = "https://placementiq-api.onrender.com";
+    const API_BASE_URL = "";
+    const apiUrl = (path) => `${API_BASE_URL.replace(/\/+$/, "")}${path}`;
+    let backendConnected = false;
     let browserBundle = null;
     function engineerFeaturesJS(p) {
       const intern = p.Internship_Experience === "Yes" ? 1 : 0;
@@ -3070,9 +3075,33 @@
         Internship_Experience: internshipValue,
         model: inferenceModelId,
       };
-      document.getElementById("reqCode").innerHTML = highlightJson(payload, "// Local Browser Demonstration (No HTTP Request Sent)");
+      const usingLiveApi = Boolean(API_BASE_URL);
+      document.getElementById("reqCode").innerHTML = highlightJson(
+        payload,
+        usingLiveApi
+          ? `// Real HTTP Request -> POST ${apiUrl("/predict")}`
+          : "// Local Browser Demonstration (No HTTP Request Sent)"
+      );
 
       try {
+        if (usingLiveApi) {
+          const res = await fetch(apiUrl("/predict"), {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.detail || `HTTP ${res.status} prediction failed`);
+
+          backendConnected = true;
+          setStatus("ok", "Render FastAPI connected");
+          renderPredictionResult(data, data.execution_mode === "fastapi" ? "FastAPI backend (Render)" : (data.execution_mode || "FastAPI backend"));
+
+          document.getElementById("resCode").innerHTML = highlightJson(data, `// Real HTTP Response (${res.status} ${res.statusText || "OK"})`);
+          lastRawJson = JSON.stringify({ mode: "render_fastapi", request: payload, response: data }, null, 2);
+          return;
+        }
+
         if (!browserBundle) {
           throw new Error("Static browser model bundle not loaded yet.");
         }
@@ -3091,12 +3120,17 @@
         document.getElementById("resCode").innerHTML = highlightJson(data, "// Browser Export Inference Output (No Live API)");
         lastRawJson = JSON.stringify({ mode: "static_browser_demo", request: payload, response: data }, null, 2);
       } catch (err) {
+        if (usingLiveApi) {
+          backendConnected = false;
+          setStatus("err", "Backend unreachable");
+          document.getElementById("execModeSub").textContent = "Execution mode: Render FastAPI backend (request failed)";
+        }
         document.getElementById("verdictBanner").className = "verdict-banner not-placed";
         document.getElementById("snapVerdict").textContent = "UNAVAILABLE";
         document.getElementById("snapConf").textContent = "--";
         document.getElementById("snapSub").textContent = err.message;
-        document.getElementById("resCode").innerHTML = `<span class="c-label">// Local Browser Execution Error</span>{\n  <span class="c-key">"error"</span>: <span class="c-str">"${err.message.replaceAll('"', '\\"')}"</span>\n}`;
-        lastRawJson = JSON.stringify({ mode: "static_browser_demo", request: payload, error: err.message }, null, 2);
+        document.getElementById("resCode").innerHTML = `<span class="c-label">// ${usingLiveApi ? "Backend Request Error" : "Local Browser Execution Error"}</span>{\n  <span class="c-key">"error"</span>: <span class="c-str">"${err.message.replaceAll('"', '\\"')}"</span>\n}`;
+        lastRawJson = JSON.stringify({ mode: usingLiveApi ? "render_fastapi" : "static_browser_demo", request: payload, error: err.message }, null, 2);
       } finally {
         btn.disabled = false;
         qBtn.disabled = false;
@@ -3296,9 +3330,82 @@
     })();
 
     async function runBatchPrediction() {
+      const input = document.getElementById("batchFileInput");
       const summary = document.getElementById("batchSummary");
+      const kpis = document.getElementById("batchKpis");
+      const errBox = document.getElementById("batchErrors");
+      const tableWrap = document.getElementById("batchTableWrap");
+      const tableBody = document.getElementById("batchTableBody");
+      const dlBtn = document.getElementById("batchDownloadBtn");
+      const runBtn = document.getElementById("batchRunBtn");
+
+      if (!API_BASE_URL) {
+        summary.hidden = false;
+        summary.innerHTML = "CSV batch scoring requires the live FastAPI Python backend. Set <code>API_BASE_URL</code> to your Render URL in <code>docs/index.html</code> (or run <code>run_app.bat</code> locally) to use <code>POST /predict/batch</code>.";
+        return;
+      }
+
+      if (!input.files?.length) {
+        summary.hidden = false;
+        summary.textContent = "Please drop or select a .csv file first (or click 'Download Sample CSV' to test quickly).";
+        return;
+      }
+
+      const fd = new FormData();
+      fd.append("file", input.files[0]);
+      fd.append("model", inferenceModelId);
+      runBtn.disabled = true;
+      runBtn.textContent = "Scoring...";
       summary.hidden = false;
-      summary.innerHTML = "CSV batch scoring requires the live FastAPI Python backend. Run <code>run_app.bat</code> locally to use <code>POST /predict/batch</code>.";
+      summary.textContent = "Validating and scoring CSV via Render FastAPI...";
+      kpis.hidden = true;
+      errBox.hidden = true;
+      tableWrap.hidden = true;
+      dlBtn.hidden = true;
+
+      try {
+        const res = await fetch(apiUrl("/predict/batch"), { method: "POST", body: fd });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Batch prediction failed");
+
+        lastBatchCsv = data.csv_content || "";
+        dlBtn.hidden = !lastBatchCsv;
+
+        document.getElementById("bkTotal").textContent = data.total_submitted;
+        document.getElementById("bkValid").textContent = data.processed_count;
+        document.getElementById("bkInvalid").textContent = data.invalid_count;
+        document.getElementById("bkSplit").textContent = `${data.class_counts.Placed} / ${data.class_counts["Not Placed"]}`;
+        kpis.hidden = false;
+
+        summary.innerHTML = `Scored using <strong>${data.model_used} (v${data.model_version})</strong>${data.calibration_method ? ` · ${data.calibration_method}-calibrated` : ""}. Synthetic data notice: results are for educational demonstration only.`;
+
+        if (data.invalid_rows?.length) {
+          errBox.hidden = false;
+          errBox.innerHTML = `<strong>${data.invalid_count} invalid row(s) skipped:</strong> ` +
+            data.invalid_rows.slice(0, 6).map((r) => `Row ${r.row_number} (${r.errors.join("; ")})`).join(" · ");
+        }
+
+        const rows = (data.predictions || []).slice(0, 12);
+        if (rows.length) {
+          tableBody.innerHTML = rows.map((r, i) => `
+            <tr>
+              <td class="mono">${i + 1}</td>
+              <td class="mono">${r.IQ}</td>
+              <td class="mono">${Number(r.CGPA).toFixed(1)}</td>
+              <td class="mono">${r.Communication_Skills}</td>
+              <td class="mono">${r.Projects_Completed}</td>
+              <td>${r.Internship_Experience}</td>
+              <td class="mono">${Number(r.Placement_Probability_Pct).toFixed(2)}%</td>
+              <td><span class="batch-pill ${r.Prediction === "Placed" ? "placed" : "not-placed"}">${r.Prediction}</span></td>
+            </tr>`).join("");
+          tableWrap.hidden = false;
+        }
+      } catch (err) {
+        summary.textContent = `Error: ${err.message}`;
+      } finally {
+        runBtn.disabled = false;
+        runBtn.textContent = "Run Batch Prediction";
+      }
     }
 
     function downloadBatchCsv() {
@@ -3324,7 +3431,7 @@
           fetch("./metrics/shap_summary.json").then((r) => r.json()).catch(() => ({})),
         ]);
         browserBundle = bundle;
-        setStatus("browser", "Static browser mode");
+        setStatus(API_BASE_URL ? "browser" : "browser", API_BASE_URL ? "Connecting to Render backend..." : "Static browser mode");
 
         modelsCache = comp.models;
         edaCache = eda;
@@ -3346,10 +3453,24 @@
         renderFeatureImportance(fiCache[fiMode] || {});
         updateComparisonSummary();
         const bBadge = document.getElementById("batchModelBadge");
-        if (bBadge) bBadge.textContent = "Requires FastAPI backend";
-        selectModel("Decision Tree");
+        if (bBadge) bBadge.textContent = API_BASE_URL ? `Model: ${MODEL_ID_LABELS[inferenceModelId] || inferenceModelId}` : "Requires FastAPI backend";
+        selectModel(API_BASE_URL && comp.best_model && modelsCache[comp.best_model] ? comp.best_model : "Decision Tree");
         renderBenchmarks();
         renderProjectChart();
+
+        if (API_BASE_URL) {
+          fetch(apiUrl("/health"))
+            .then((r) => r.json())
+            .then((h) => {
+              const ok = h.status === "ok" && String(h.model_ready) === "true";
+              backendConnected = ok;
+              setStatus(ok ? "ok" : "err", ok ? "Render FastAPI connected" : "Backend not ready");
+            })
+            .catch(() => {
+              backendConnected = false;
+              setStatus("err", "Backend waking / unreachable");
+            });
+        }
       } catch (err) {
         setStatus("err", "Backend request failed");
         console.error(err);
