@@ -2278,12 +2278,12 @@
               <div class="pred-model-row">
                 <div class="intern-label-wrap">
                   <strong>Prediction Model</strong>
-                  <span id="predModelHint">Static browser mode: LogReg and Tree run browser exports. RF requires FastAPI backend.</span>
+                  <span id="predModelHint">Live FastAPI backend (Render): routes real requests to calibrated LogReg, Tree, or Random Forest.</span>
                 </div>
                 <div class="toggle-group" id="predModelSelector" role="group" aria-label="Prediction Model">
                   <button type="button" class="toggle-opt" data-pred-model="logistic_regression" onclick="setInferenceModel('logistic_regression')">LogReg</button>
-                  <button type="button" class="toggle-opt active" data-pred-model="decision_tree" onclick="setInferenceModel('decision_tree')">Tree</button>
-                  <button type="button" class="toggle-opt" data-pred-model="random_forest" disabled title="Requires FastAPI backend">RF (Requires FastAPI backend)</button>
+                  <button type="button" class="toggle-opt" data-pred-model="decision_tree" onclick="setInferenceModel('decision_tree')">Tree</button>
+                  <button type="button" class="toggle-opt active" data-pred-model="random_forest" onclick="setInferenceModel('random_forest')">RF</button>
                 </div>
               </div>
             </div>
@@ -2300,13 +2300,13 @@
           <div class="snap-head">
             <div>
               <div class="card-title">Live Prediction Result</div>
-              <div class="card-sub" id="execModeSub">Execution mode: Static browser mode (Browser export)</div>
+              <div class="card-sub" id="execModeSub">Execution mode: Connecting to Render FastAPI backend...</div>
             </div>
-            <span class="snap-pill" id="snapModelPill">Decision Tree</span>
+            <span class="snap-pill" id="snapModelPill">Random Forest</span>
           </div>
 
           <div class="result-meta-row" id="resultMetaRow">
-            <span class="result-meta-chip" id="metaModelId">model_id: decision_tree</span>
+            <span class="result-meta-chip" id="metaModelId">model_id: random_forest</span>
             <span class="result-meta-chip" id="metaVersion">v--</span>
             <span class="result-meta-chip uncalibrated" id="metaCalStatus">calibration: uncalibrated</span>
             <span class="result-meta-chip" id="metaExecMode">mode: Browser export</span>
@@ -2483,7 +2483,7 @@
             <div class="inspector-title-group">
               <div class="card-title">FastAPI Live Inspector</div>
               <span class="method-pill">POST /predict</span>
-              <span class="card-sub" style="margin-top:0;">Local browser demonstration — no FastAPI HTTP request sent</span>
+              <span class="card-sub" style="margin-top:0;">Live HTTP requests to Render FastAPI backend</span>
             </div>
             <div class="inspector-actions">
               <button type="button" class="btn-ghost-pill" style="padding: 9px 14px; font-size: 0.85rem;" id="copyBtn" onclick="copyJson()">Copy JSON</button>
@@ -2693,7 +2693,7 @@
 
     // Set to your deployed Render FastAPI URL (no trailing slash) to skip static demo mode on GitHub Pages.
     // Example: const API_BASE_URL = "https://placementiq-api.onrender.com";
-    const API_BASE_URL = "";
+    const API_BASE_URL = "https://placementiq-api.onrender.com";
     const apiUrl = (path) => `${API_BASE_URL.replace(/\/+$/, "")}${path}`;
     let backendConnected = false;
     let browserBundle = null;
@@ -2764,7 +2764,7 @@
     let fiCache = { mdi: {}, perm: {}, shap: {} };
     let fiMode = "mdi";
     let compareModelName = "";
-    let inferenceModelId = "decision_tree";
+    let inferenceModelId = "random_forest";
     let internshipValue = "Yes";
     let lastRawJson = "";
     let lastBatchCsv = "";
