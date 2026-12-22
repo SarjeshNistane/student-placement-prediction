@@ -1,23 +1,60 @@
-# PlacementIQ — Student Performance & Placement Prediction
+<div align="center">
 
-[![Live Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-0f766e?style=for-the-badge&logo=github)](https://sarjeshnistane.github.io/student-placement-prediction/)
-[![Python](https://img.shields.io/badge/Python-3.10+-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
-[![Scikit-learn](https://img.shields.io/badge/Scikit--learn-1.7-F7931E?style=for-the-badge&logo=scikitlearn&logoColor=white)](https://scikit-learn.org/)
-[![FastAPI](https://img.shields.io/badge/FastAPI-REST%20API-009688?style=for-the-badge&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
-[![Tests](https://img.shields.io/badge/pytest-25%20passed-059669?style=for-the-badge)](tests/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-334155?style=for-the-badge)](LICENSE)
+# PlacementIQ
+### Student Performance & Placement Prediction
 
+*End-to-end, leak-free ML lifecycle with calibrated multi-model routing, SHAP explainability, batch CSV scoring & drift monitoring*
+
+<p>
+  <a href="https://sarjeshnistane.github.io/student-placement-prediction/">
+    <img src="https://img.shields.io/badge/Live_Demo-GitHub_Pages-0F766E?style=flat-square&logo=github" alt="Live Demo" />
+  </a>
+  <a href="https://www.python.org/">
+    <img src="https://img.shields.io/badge/Python-3.10+-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python 3.10+" />
+  </a>
+  <a href="https://scikit-learn.org/">
+    <img src="https://img.shields.io/badge/Scikit--learn-1.7-F7931E?style=flat-square&logo=scikitlearn&logoColor=white" alt="Scikit-learn 1.7" />
+  </a>
+  <a href="https://fastapi.tiangolo.com/">
+    <img src="https://img.shields.io/badge/FastAPI-REST_API-009688?style=flat-square&logo=fastapi&logoColor=white" alt="FastAPI" />
+  </a>
+  <a href="tests/">
+    <img src="https://img.shields.io/badge/pytest-25_passed-059669?style=flat-square&logo=pytest&logoColor=white" alt="pytest 25 passed" />
+  </a>
+  <a href="LICENSE">
+    <img src="https://img.shields.io/badge/License-MIT-334155?style=flat-square" alt="License: MIT" />
+  </a>
+</p>
+
+<p>
+  <a href="https://sarjeshnistane.github.io/student-placement-prediction/"><strong>Launch Live Demo ↗</strong></a>
+  &nbsp;·&nbsp;
+  <a href="#engineering--ml-rigor-highlights"><strong>ML Rigor</strong></a>
+  &nbsp;·&nbsp;
+  <a href="#model-evaluation-results-v200--synthetic-data"><strong>Evaluation & Ablation</strong></a>
+  &nbsp;·&nbsp;
+  <a href="#api-endpoints"><strong>API Docs</strong></a>
+  &nbsp;·&nbsp;
+  <a href="#quickstart--commands"><strong>Quickstart</strong></a>
+</p>
+
+</div>
+
+---
+
+An end-to-end, leak-free Data Science and Machine Learning web application demonstrating the complete ML lifecycle: schema validation & cleaning, exploratory data analysis, shared domain feature engineering, `StratifiedKFold` cross-validation, `GridSearchCV` tuning, CV-only model selection, probability calibration (`CalibratedClassifierCV`), IQ feature ablation, **SHAP explainability**, **CSV batch prediction**, **data-drift monitoring (PSI + KS test)**, FastAPI serving with genuine multi-model routing, and automated `pytest` tests.
+
+> [!IMPORTANT]
 > **Synthetic Data Notice:** This project uses synthetic student placement data (`college_student_placement_dataset.csv`, 10,000 simulated rows across 100 college IDs) for educational and experimental purposes. Its predictions and reported metrics must **not** be interpreted as real-world placement probabilities or used for actual recruitment decisions.
-
-An end-to-end, leak-free Data Science and Machine Learning web application that demonstrates the complete ML lifecycle: schema validation & cleaning, exploratory data analysis, shared domain feature engineering, `StratifiedKFold` cross-validation, `GridSearchCV` tuning, CV-only model selection, probability calibration (`CalibratedClassifierCV`), IQ feature ablation, **SHAP explainability**, **CSV batch prediction**, **data-drift monitoring (PSI + KS test)**, FastAPI serving with genuine multi-model routing, and automated `pytest` tests.
 
 ---
 
 ## Live Demo vs. Local FastAPI Backend
 
-- **GitHub Pages (Static Browser Mode):** [https://sarjeshnistane.github.io/student-placement-prediction/](https://sarjeshnistane.github.io/student-placement-prediction/)
-  Runs exact exported **Logistic Regression** and **Decision Tree** parameters (`docs/models_browser.json`) in the browser. Clearly marks **Random Forest (200 trees)**, CSV batch scoring, and SHAP `/explain` as requiring the live FastAPI Python backend.
-- **Local FastAPI Backend:** Serves all three calibrated scikit-learn pipelines (`logistic_regression`, `decision_tree`, `random_forest`) with genuine allowlisted routing on `POST /predict`, `POST /explain`, `POST /predict/batch`, and `POST /monitor/drift`.
+| Deployment Mode | Access | Capabilities & Routing |
+| :--- | :--- | :--- |
+| **GitHub Pages** *(Static Browser Mode)* | [Live Demo ↗](https://sarjeshnistane.github.io/student-placement-prediction/) | Runs exact exported **Logistic Regression** and **Decision Tree** parameters (`docs/models_browser.json`) in the browser. Clearly marks **Random Forest (200 trees)**, CSV batch scoring, and SHAP `/explain` as requiring the live FastAPI Python backend. |
+| **Local FastAPI Backend** *(Full Python Stack)* | `http://127.0.0.1:8000` | Serves all three calibrated scikit-learn pipelines (`logistic_regression`, `decision_tree`, `random_forest`) with genuine allowlisted routing on `POST /predict`, `POST /explain`, `POST /predict/batch`, and `POST /monitor/drift`. |
 
 ---
 
@@ -36,25 +73,26 @@ An end-to-end, leak-free Data Science and Machine Learning web application that 
 
 ## Model Evaluation Results (v2.0.0 — Synthetic Data)
 
-**Selection criterion:** 5-fold Stratified CV F1-score on training split only (`n = 8,000`, `random_state=42`).
-**Selected winner by CV F1:** **Random Forest (`0.9974 ± 0.0028`)**.
+- **Selection Criterion:** 5-fold Stratified CV F1-score on training split only (`n = 8,000`, `random_state=42`).
+- **Selected Winner by CV F1:** **Random Forest (`0.9974 ± 0.0028`)**.
 
 | Model | Calibration | Best Params | CV F1 (Mean ± Std) | CV ROC-AUC | Test Acc | Test Prec | Test Rec | Test F1 | Test ROC-AUC | Test PR-AUC | Test Brier (Cal) |
-|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| Logistic Regression | sigmoid | `C=1.0` | 0.6589 ± 0.0076 | 0.9405 | 0.9030 | 0.7828 | 0.5753 | 0.6632 | 0.9455 | 0.7787 | 0.068285 |
-| Decision Tree | isotonic | `max_depth=6, min_samples_leaf=5` | 0.9936 ± 0.0048 | 0.9984 | 0.9995 | 1.0000 | 0.9970 | 0.9985 | 0.9985 | 0.9975 | 0.000847 |
-| **Random Forest (Selected)** | isotonic | `max_depth=12, min_samples_leaf=2` | **0.9974 ± 0.0028** | **1.0000** | 0.9985 | 0.9940 | 0.9970 | 0.9955 | **1.0000** | **1.0000** | **0.000789** |
+| :--- | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| Logistic Regression | `sigmoid` | `C=1.0` | `0.6589 ± 0.0076` | `0.9405` | `0.9030` | `0.7828` | `0.5753` | `0.6632` | `0.9455` | `0.7787` | `0.068285` |
+| Decision Tree | `isotonic` | `max_depth=6, min_samples_leaf=5` | `0.9936 ± 0.0048` | `0.9984` | `0.9995` | `1.0000` | `0.9970` | `0.9985` | `0.9985` | `0.9975` | `0.000847` |
+| **Random Forest (Selected)** | `isotonic` | `max_depth=12, min_samples_leaf=2` | **`0.9974 ± 0.0028`** | **`1.0000`** | `0.9985` | `0.9940` | `0.9970` | `0.9955` | **`1.0000`** | **`1.0000`** | **`0.000789`** |
 
-> Notice why CV-based selection matters: on this single 2,000-row test split, Decision Tree happened to edge Random Forest by `+0.0030` F1 (`0.9985` vs `0.9955`), whereas Random Forest won on **5-fold CV F1 (`0.9974` vs `0.9936`)**, **ROC-AUC (`1.0000`)**, **PR-AUC (`1.0000`)**, and **Brier Score (`0.000789`)**.
+> [!NOTE]
+> **Why CV-Based Selection Matters:** On this single 2,000-row test split, Decision Tree happened to edge Random Forest by `+0.0030` F1 (`0.9985` vs. `0.9955`), whereas Random Forest won on **5-fold CV F1 (`0.9974` vs. `0.9936`)**, **ROC-AUC (`1.0000`)**, **PR-AUC (`1.0000`)**, and **Brier Score (`0.000789`)**.
 
 ### IQ Feature Ablation (`reports/iq_ablation.json`)
 
 | Model | Variant | # Features | CV F1 | CV ROC-AUC | Test F1 | Test PR-AUC |
-|---|---|---:|---:|---:|---:|---:|
-| `logistic_regression` | `with_iq` | 13 | 0.6589 | 0.9405 | 0.6811 | 0.7785 |
-| `logistic_regression` | `without_iq` | 12 | 0.5425 | 0.8789 | 0.5601 | 0.6500 |
-| `random_forest` | `with_iq` | 13 | 0.9970 | 1.0000 | 0.9970 | 1.0000 |
-| `random_forest` | `without_iq` | 12 | 0.6364 | 0.9211 | 0.6281 | 0.7810 |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| `logistic_regression` | `with_iq` | `13` | `0.6589` | `0.9405` | `0.6811` | `0.7785` |
+| `logistic_regression` | `without_iq` | `12` | `0.5425` | `0.8789` | `0.5601` | `0.6500` |
+| `random_forest` | `with_iq` | `13` | `0.9970` | `1.0000` | `0.9970` | `1.0000` |
+| `random_forest` | `without_iq` | `12` | `0.6364` | `0.9211` | `0.6281` | `0.7810` |
 
 ---
 
@@ -121,7 +159,7 @@ student-placement-prediction/
 
 ```bash
 # 1. Clone and install dependencies
-git clone https://github.com/SarjeshNistane/student-placement-prediction.git
+git clone [https://github.com/SarjeshNistane/student-placement-prediction.git](https://github.com/SarjeshNistane/student-placement-prediction.git)
 cd student-placement-prediction
 pip install -r requirements.txt
 
@@ -136,12 +174,15 @@ uvicorn api.app:app --reload
 # (On Windows, you can also double-click run_app.bat)
 ```
 
-Open **http://127.0.0.1:8000** for the dashboard or **http://127.0.0.1:8000/docs** for interactive Swagger API docs.
+- **Interactive Dashboard:** `http://127.0.0.1:8000`
+- **Swagger API Docs:** `http://127.0.0.1:8000/docs`
 
-### API Endpoints
+---
+
+## API Endpoints
 
 | Method | Endpoint | Description |
-|---|---|---|
+| :---: | :--- | :--- |
 | `GET` | `/health` | API readiness, available model artifacts, and version |
 | `GET` | `/models` | Supported models, calibration methods, CV & test metrics |
 | `GET` | `/model-info` | Metadata for the CV-selected best model |
@@ -153,6 +194,7 @@ Open **http://127.0.0.1:8000** for the dashboard or **http://127.0.0.1:8000/docs
 
 ### Example `POST /predict`
 
+**Request:**
 ```json
 {
   "IQ": 115,
@@ -167,6 +209,7 @@ Open **http://127.0.0.1:8000** for the dashboard or **http://127.0.0.1:8000/docs
 }
 ```
 
+**Response:**
 ```json
 {
   "prediction": "Placed",
