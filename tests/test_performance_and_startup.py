@@ -116,3 +116,15 @@ def test_docs_frontend_gates_initial_predict_behind_health_check() -> None:
     assert "Dashboard metrics failed to load" in html
     assert "Backend request failed" not in html
     assert "if (healthState.ok)" in html
+
+
+def test_docs_handles_float_project_keys_and_inline_favicon() -> None:
+    html = DOCS_HTML.read_text(encoding="utf-8")
+
+    # eda_summary.json uses float-string keys ("0.0", "3.0", ...); lookup must match numerically.
+    assert "keys.find((k) => Number(k) === activeProj)" in html
+    assert 'rates[String(activeProj)]' not in html
+    # Inline SVG favicon prevents 404 console error on GitHub Pages.
+    assert 'rel="icon"' in html
+    assert "data:image/svg+xml" in html
+

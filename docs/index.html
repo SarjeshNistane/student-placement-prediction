@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>PlacementIQ — Student Performance &amp; Placement Predictor</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f766e'/%3E%3Cpath d='M16 7L5 12l11 5 11-5-11-5zM9 15v5c0 2 3.1 4 7 4s7-2 7-4v-5' fill='none' stroke='%23ffffff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -2048,8 +2049,14 @@
     }
 
     @media (max-width: 680px) {
-      .card { padding: 20px 18px; }
-      .form-grid { grid-template-columns: 1fr; gap: 14px; }
+      .shell { padding: 12px 12px 36px; overflow-x: clip; }
+      .main, .card, .field { min-width: 0; max-width: 100%; }
+      .card { padding: 18px 14px; }
+      .form-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+      .field { padding: 12px; }
+      .field-top { flex-wrap: wrap; gap: 6px 8px; }
+      .field-top label { flex: 1 1 auto; min-width: 0; }
+      .field-num-wrap { flex-shrink: 0; margin-left: auto; }
       .kpi-quad { grid-template-columns: 1fr; }
       .fi-row, .fi-axis { grid-template-columns: 112px minmax(0, 1fr) 50px; gap: 10px; }
       .snap-actions { grid-template-columns: 1fr; }
@@ -3262,10 +3269,15 @@
       lblsEl.innerHTML = keys.map((k) => `<span class="proj-lbl ${Number(k) === activeProj ? "active" : ""}">${k}</span>`).join("");
 
       const rawProj = parseInt(document.getElementById("Projects_Completed").value, 10) || 0;
-      const rate = rates[String(activeProj)];
-      noteEl.innerHTML = rawProj >= 2
-        ? `Observed placement rate for <strong>${rawProj} projects</strong> in this synthetic dataset is <strong>${rate.toFixed(1)}%</strong> (vs. ~2.1% at 1 project; association, not causation).`
-        : `Observed placement rate for <strong>${rawProj} project${rawProj === 1 ? "" : "s"}</strong> in this synthetic dataset is <strong>${rate.toFixed(1)}%</strong> (association, not causation).`;
+      const matchedKey = keys.find((k) => Number(k) === activeProj);
+      const rate = matchedKey !== undefined ? Number(rates[matchedKey]) : null;
+      if (rate !== null && Number.isFinite(rate)) {
+        noteEl.innerHTML = rawProj >= 2
+          ? `Observed placement rate for <strong>${rawProj} projects</strong> in this synthetic dataset is <strong>${rate.toFixed(1)}%</strong> (vs. ~2.1% at 1 project; association, not causation).`
+          : `Observed placement rate for <strong>${rawProj} project${rawProj === 1 ? "" : "s"}</strong> in this synthetic dataset is <strong>${rate.toFixed(1)}%</strong> (association, not causation).`;
+      } else {
+        noteEl.textContent = "Observed placement rate unavailable for the selected project count.";
+      }
     }
 
     function renderConfusionMatrix(modelName) {
