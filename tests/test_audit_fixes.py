@@ -129,9 +129,18 @@ def test_separation_and_probability_terminology(html_path: Path) -> None:
 def test_docs_no_silent_random_forest_fallback() -> None:
     text = DOCS_HTML_PATH.read_text(encoding="utf-8")
 
-    assert 'data-pred-model="random_forest" disabled' in text
+    # Regardless of mode, Random Forest must never silently fall back to browser inference.
     assert "Requires FastAPI backend" in text
     assert "No browser fallback was applied" in text
+    assert "function predictWithRandomForest" not in text
+
+    # In static-only mode (empty API_BASE_URL), the RF button must be disabled.
+    # In live-API mode (non-empty API_BASE_URL), RF is allowed only via FastAPI backend.
+    if re.search(r'const API_BASE_URL\s*=\s*"";', text):
+        assert 'data-pred-model="random_forest" disabled' in text
+    else:
+        assert re.search(r'const API_BASE_URL\s*=\s*"https://[^"]+";', text)
+        assert 'if (modelId === "random_forest" && !API_BASE_URL)' in text
 
 
 def test_api_identity_calibration_and_execution_mode() -> None:

@@ -2900,7 +2900,7 @@
     }
 
     function setInferenceModel(modelId) {
-      if (modelId === "random_forest") {
+      if (modelId === "random_forest" && !API_BASE_URL) {
         document.getElementById("verdictBanner").className = "verdict-banner not-placed";
         document.getElementById("snapVerdict").textContent = "BACKEND REQUIRED";
         document.getElementById("snapSub").textContent = "Random Forest requires the live FastAPI backend. No browser fallback was applied.";
