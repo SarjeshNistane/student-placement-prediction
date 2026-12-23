@@ -2695,6 +2695,49 @@
     // Example: const API_BASE_URL = "https://placementiq-api.onrender.com";
     const API_BASE_URL = "https://placementiq-api.onrender.com";
     const apiUrl = (path) => `${API_BASE_URL.replace(/\/+$/, "")}${path}`;
+    const API_TIMEOUTS = { health: 75000, predict: 45000, batch: 90000 };
+    let healthCheckPromise = null;
+
+    async function fetchWithTimeout(url, options = {}, timeoutMs = 45000) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        return await fetch(url, { ...options, signal: controller.signal });
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    function checkBackendHealth() {
+      if (!API_BASE_URL) return Promise.resolve({ ok: false, reason: "static" });
+      if (healthCheckPromise) return healthCheckPromise;
+
+      setStatus("browser", "Waking Render backend...");
+      healthCheckPromise = fetchWithTimeout(apiUrl("/health"), {}, API_TIMEOUTS.health)
+        .then(async (r) => {
+          let h = null;
+          try { h = await r.json(); } catch { h = null; }
+          const ok = r.ok && h && h.status === "ok" && String(h.model_ready) === "true";
+          backendConnected = Boolean(ok);
+          if (ok) {
+            setStatus("ok", "Render FastAPI connected");
+            return { ok: true, health: h };
+          }
+          setStatus("err", r.status === 503 ? "Backend model not ready" : "Backend waking / unreachable");
+          return { ok: false, status: r.status, reason: "not_ready" };
+        })
+        .catch((err) => {
+          backendConnected = false;
+          const isTimeout = err && err.name === "AbortError";
+          setStatus("err", isTimeout ? "Backend wake-up timed out" : "Backend waking / unreachable");
+          return { ok: false, reason: isTimeout ? "timeout" : "network" };
+        })
+        .finally(() => {
+          healthCheckPromise = null;
+        });
+
+      return healthCheckPromise;
+    }
     let backendConnected = false;
     let browserBundle = null;
     function engineerFeaturesJS(p) {
@@ -3085,13 +3128,15 @@
 
       try {
         if (usingLiveApi) {
-          const res = await fetch(apiUrl("/predict"), {
+          const res = await fetchWithTimeout(apiUrl("/predict"), {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(payload),
-          });
-          const data = await res.json();
-          if (!res.ok) throw new Error(data.detail || `HTTP ${res.status} prediction failed`);
+          }, API_TIMEOUTS.predict);
+          let data = null;
+          try { data = await res.json(); } catch { data = null; }
+          if (!res.ok) throw new Error((data && data.detail) || `HTTP ${res.status} prediction failed`);
+          if (!data) throw new Error("Backend returned an empty or non-JSON response.");
 
           backendConnected = true;
           setStatus("ok", "Render FastAPI connected");
@@ -3364,7 +3409,11 @@
       dlBtn.hidden = true;
 
       try {
-        const res = await fetch(apiUrl("/predict/batch"), { method: "POST", body: fd });
+        const res = await fetchWithTimeout(
+          apiUrl("/predict/batch"),
+          { method: "POST", body: fd },
+          API_TIMEOUTS.batch
+        );
         const data = await res.json();
         if (!res.ok) throw new Error(data.detail || "Batch prediction failed");
 
@@ -3459,21 +3508,23 @@
         renderProjectChart();
 
         if (API_BASE_URL) {
-          fetch(apiUrl("/health"))
-            .then((r) => r.json())
-            .then((h) => {
-              const ok = h.status === "ok" && String(h.model_ready) === "true";
-              backendConnected = ok;
-              setStatus(ok ? "ok" : "err", ok ? "Render FastAPI connected" : "Backend not ready");
-            })
-            .catch(() => {
-              backendConnected = false;
-              setStatus("err", "Backend waking / unreachable");
-            });
+          // Wait for /health readiness before firing the initial live /predict request
+          // so cold starts never race the backend with a premature failing prediction.
+          const healthState = await checkBackendHealth();
+          if (healthState.ok) {
+            await runPrediction();
+          } else {
+            document.getElementById("snapVerdict").textContent = "WAITING";
+            document.getElementById("snapConf").textContent = "--";
+            document.getElementById("snapSub").textContent =
+              "Backend is currently waking up or unreachable. Click Predict Placement Outcome to try again.";
+          }
+        } else {
+          await runPrediction();
         }
       } catch (err) {
-        setStatus("err", "Backend request failed");
-        console.error(err);
+        setStatus("browser", "Dashboard metrics failed to load");
+        console.error("Static dashboard asset error:", err);
       }
     }
 
@@ -3482,7 +3533,7 @@
       runPrediction();
     });
 
-    loadDashboard().then(() => runPrediction());
+    loadDashboard();
   </script>
 </body>
 </html>

@@ -10,12 +10,8 @@ import json
 from typing import Any
 
 import joblib
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-import shap
 
 from src.config import (
     CLEANED_DATA_PATH,
@@ -58,6 +54,12 @@ def generate_global_shap_artifacts(
     sample_size: int = 300,
 ) -> dict[str, Any]:
     """Compute global SHAP values for the Random Forest model and save summary/bar/waterfall plots."""
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    import shap
+
     ensure_directories()
     if df is None:
         df = pd.read_csv(CLEANED_DATA_PATH)
@@ -139,6 +141,8 @@ def explain_single_prediction(model: Any, model_id: str, features_df: pd.DataFra
     X_trans = pd.DataFrame(prep.transform(features_df[ENGINEERED_FEATURE_COLS]), columns=ENGINEERED_FEATURE_COLS)
 
     if model_id in ("random_forest", "decision_tree"):
+        import shap
+
         explainer = shap.TreeExplainer(clf)
         sv = _extract_positive_shap_values(explainer.shap_values(X_trans))[0]
         base_val = _extract_base_value(explainer.expected_value)

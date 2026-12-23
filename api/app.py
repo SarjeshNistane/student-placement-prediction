@@ -15,7 +15,7 @@ from typing import Any, Literal
 
 import joblib
 import pandas as pd
-from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi import FastAPI, File, Form, HTTPException, Response, UploadFile, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
@@ -38,9 +38,19 @@ from src.config import (
     TARGET_COL,
     TEST_SIZE,
 )
-from src.explainability import explain_single_prediction
 from src.feature_engineering import BASE_INPUT_COLS, ENGINEERED_FEATURE_COLS, engineer_features
 from src.monitoring import compare_distributions
+
+# Lazily loaded on first /explain call so SHAP & Matplotlib do not slow boot or inflate RAM.
+explain_single_prediction: Any = None
+
+
+def _get_explain_fn() -> Any:
+    if explain_single_prediction is not None:
+        return explain_single_prediction
+    from src.explainability import explain_single_prediction as _fn
+
+    return _fn
 
 WEB_DIR = BASE_DIR / "web"
 MAX_UPLOAD_BYTES = 2 * 1024 * 1024  # 2 MB cap for CSV uploads.
@@ -114,16 +124,21 @@ class PredictionResponse(BaseModel):
     synthetic_data_notice: str
 
 
-def _load_json(path: Path) -> dict[str, Any]:
-    if not path.exists():
-        return {}
-    with path.open("r", encoding="utf-8") as f:
+@lru_cache(maxsize=32)
+def _load_json_cached(path_str: str, mtime: float) -> dict[str, Any]:
+    with Path(path_str).open("r", encoding="utf-8") as f:
         return json.load(f)
 
 
-def _resolve_model_id(requested: str | None) -> str:
-    registry = _load_json(MODELS_REGISTRY_PATH)
-    default_id = registry.get("best_model_id", "random_forest")
+def _load_json(path: Path) -> dict[str, Any]:
+    if not path.exists():
+        return {}
+    return _load_json_cached(str(path), path.stat().st_mtime)
+
+
+def _resolve_model_id(requested: str | None, registry: dict[str, Any] | None = None) -> str:
+    reg = registry if registry is not None else _load_json(MODELS_REGISTRY_PATH)
+    default_id = reg.get("best_model_id", "random_forest")
     if requested is None or requested == "":
         return default_id
     normalized = requested.strip().lower()
@@ -135,13 +150,18 @@ def _resolve_model_id(requested: str | None) -> str:
     return normalized
 
 
+_LOADED_MODELS_IN_MEMORY: set[str] = set()
+
+
 @lru_cache(maxsize=4)
 def _load_model_cached(model_id: str, mtime: float) -> Any:
     artifact_path = MODELS_DIR / MODEL_REGISTRY[model_id]["artifact"]
-    return joblib.load(artifact_path)
+    model = joblib.load(artifact_path)
+    _LOADED_MODELS_IN_MEMORY.add(model_id)
+    return model
 
 
-def _load_model(model_id: str) -> tuple[Any, dict[str, Any]]:
+def _load_model(model_id: str, registry: dict[str, Any] | None = None) -> tuple[Any, dict[str, Any]]:
     if model_id not in MODEL_REGISTRY:
         raise HTTPException(status_code=400, detail=f"Unknown model identifier: '{model_id}'.")
     artifact_path = MODELS_DIR / MODEL_REGISTRY[model_id]["artifact"]
@@ -150,10 +170,18 @@ def _load_model(model_id: str) -> tuple[Any, dict[str, Any]]:
             status_code=503,
             detail=f"Model artifact for '{model_id}' is not available. Run `python -m src.run_pipeline` first.",
         )
-    registry = _load_json(MODELS_REGISTRY_PATH)
-    model_meta = registry.get("models", {}).get(model_id, {})
+    reg = registry if registry is not None else _load_json(MODELS_REGISTRY_PATH)
+    model_meta = reg.get("models", {}).get(model_id, {})
     model = _load_model_cached(model_id, artifact_path.stat().st_mtime)
     return model, model_meta
+
+
+def _resolve_and_load_model(requested: str | None) -> tuple[str, Any, dict[str, Any]]:
+    """Resolve model ID and load cached artifact with a single registry lookup."""
+    registry = _load_json(MODELS_REGISTRY_PATH)
+    model_id = _resolve_model_id(requested, registry=registry)
+    model, model_meta = _load_model(model_id, registry=registry)
+    return model_id, model, model_meta
 
 
 def _validate_and_split_batch_rows(df: pd.DataFrame) -> tuple[pd.DataFrame, list[dict[str, Any]]]:
@@ -210,17 +238,22 @@ def serve_ui() -> FileResponse:
 
 
 @app.get("/health")
-def health_check() -> dict[str, Any]:
+def health_check(response: Response) -> dict[str, Any]:
     available = {
         mid: (MODELS_DIR / info["artifact"]).exists()
         for mid, info in MODEL_REGISTRY.items()
     }
+    any_ready = any(available.values())
     all_ready = all(available.values())
+    if not any_ready:
+        response.status_code = status.HTTP_503_SERVICE_UNAVAILABLE
     return {
-        "status": "ok",
-        "model_ready": str(any(available.values())).lower(),
+        "status": "ok" if any_ready else "degraded",
+        "model_ready": str(any_ready).lower(),
         "all_models_ready": all_ready,
         "available_models": [mid for mid, ok in available.items() if ok],
+        "loaded_models": sorted(_LOADED_MODELS_IN_MEMORY),
+        "all_models_loaded": all(mid in _LOADED_MODELS_IN_MEMORY for mid in MODEL_REGISTRY),
         "model_version": MODEL_VERSION,
         "dataset_type": "synthetic",
         "supported_modes": ["fastapi"],
@@ -288,8 +321,7 @@ def dashboard_data() -> dict[str, Any]:
 
 @app.post("/predict", response_model=PredictionResponse)
 def predict_placement(student: StudentProfile) -> PredictionResponse:
-    model_id = _resolve_model_id(student.model)
-    model, model_meta = _load_model(model_id)
+    model_id, model, model_meta = _resolve_and_load_model(student.model)
 
     payload = student.model_dump(exclude={"model"})
     input_df = pd.DataFrame([payload])
@@ -318,12 +350,12 @@ def predict_placement(student: StudentProfile) -> PredictionResponse:
 
 @app.post("/explain")
 def explain_prediction(student: StudentProfile) -> dict[str, Any]:
-    model_id = _resolve_model_id(student.model)
-    model, _ = _load_model(model_id)
+    model_id, model, _ = _resolve_and_load_model(student.model)
     payload = student.model_dump(exclude={"model"})
     features = engineer_features(pd.DataFrame([payload]), feature_cols=ENGINEERED_FEATURE_COLS)
     try:
-        return explain_single_prediction(model, model_id, features)
+        explain_fn = _get_explain_fn()
+        return explain_fn(model, model_id, features)
     except Exception as exc:
         raise HTTPException(status_code=500, detail="Could not compute feature contributions.") from exc
 
@@ -333,8 +365,7 @@ async def predict_batch(
     file: UploadFile = File(...),
     model: str | None = Form(default=None),
 ) -> dict[str, Any]:
-    model_id = _resolve_model_id(model)
-    fitted_model, model_meta = _load_model(model_id)
+    model_id, fitted_model, model_meta = _resolve_and_load_model(model)
 
     content = await file.read()
     raw_df = _read_uploaded_csv(file, content)
