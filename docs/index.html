@@ -2034,36 +2034,36 @@
        RESPONSIVE BREAKPOINTS
        =========================== */
     @media (max-width: 1240px) {
-      .band-a { grid-template-columns: 1fr; }
-      .band-b { grid-template-columns: 1fr; }
-      .insights-grid { grid-template-columns: 1fr; }
-      .impact-banner { grid-template-columns: 1fr; }
+      .band-a { grid-template-columns: minmax(0, 1fr); }
+      .band-b { grid-template-columns: minmax(0, 1fr); }
+      .insights-grid { grid-template-columns: minmax(0, 1fr); }
+      .impact-banner { grid-template-columns: minmax(0, 1fr); }
     }
 
     @media (max-width: 960px) {
-      .shell { grid-template-columns: 1fr; padding: 14px 16px 40px; }
+      .shell { grid-template-columns: minmax(0, 1fr); padding: 14px 16px 40px; }
       .rail { display: none; }
       .topbar { position: static; }
       .pill-nav { order: 3; width: 100%; overflow-x: auto; justify-content: flex-start; }
-      .inspector-body { grid-template-columns: 1fr; }
+      .inspector-body { grid-template-columns: minmax(0, 1fr); }
     }
 
     @media (max-width: 680px) {
       .shell { padding: 12px 12px 36px; overflow-x: clip; }
-      .main, .card, .field { min-width: 0; max-width: 100%; }
+      .main, .card, .field, .result-card, .verdict-banner, .snap-grid, .band-a > *, .band-b > *, .insights-grid > *, .inspector-body > * { min-width: 0; max-width: 100%; }
       .card { padding: 18px 14px; }
       .form-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
       .field { padding: 12px; }
-      .field-top { flex-wrap: wrap; gap: 6px 8px; }
+      .field-top, .verdict-top-row, .result-meta-row, .snap-head { flex-wrap: wrap; gap: 6px 8px; }
       .field-top label { flex: 1 1 auto; min-width: 0; }
       .field-num-wrap { flex-shrink: 0; margin-left: auto; }
-      .kpi-quad { grid-template-columns: 1fr; }
+      .kpi-quad { grid-template-columns: minmax(0, 1fr); }
       .fi-row, .fi-axis { grid-template-columns: 112px minmax(0, 1fr) 50px; gap: 10px; }
-      .snap-actions { grid-template-columns: 1fr; }
+      .snap-actions { grid-template-columns: minmax(0, 1fr); }
     }
 
     @media (max-width: 480px) {
-      .mini-grid { grid-template-columns: 1fr; }
+      .mini-grid { grid-template-columns: minmax(0, 1fr); }
       .brand-tag { display: none; }
     }
   </style>
